@@ -235,6 +235,25 @@ button{font:inherit;color:inherit}
 @media(max-width:400px){.ct b.m{font-size:7.5px}.ct b.s{font-size:6.8px}}
 .evb{background:var(--p1);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:10px;display:grid;gap:4px}
 .evb>div:first-child{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.evb b{font-family:Fredoka;font-size:18px;color:var(--sun)}.evb span{font-weight:800}.evb small{color:var(--mut);font-weight:700}
+.wwrap{display:grid;place-items:center;margin:12px 0}
+.wheel{width:min(100%,340px);height:auto;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+.wheel #wrot{transform-origin:0 0}
+.bulb{animation:blink .6s steps(1) infinite}.bulb.b2{animation-delay:.3s}
+@keyframes blink{50%{opacity:.35}}
+.invg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.invc{background:var(--paper);color:var(--pink);border-radius:14px;padding:8px 4px;text-align:center;box-shadow:0 4px 0 #d9c7ff}
+.invc b{display:block;font-family:Fredoka;font-size:24px;color:#5426b0;line-height:1}.invc span{font-size:11.5px;font-weight:900}
+.invc.zero{opacity:.45}
+.prize{width:150px;height:150px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.6),transparent 45%),var(--pc);color:var(--pi);display:grid;place-content:center;font-family:Fredoka;font-weight:700;font-size:30px;line-height:1;border:6px solid #fff;box-shadow:0 0 0 6px var(--sun),0 10px 30px rgba(0,0,0,.4);animation:pop .6s}
+.prize small{font-size:16px;font-family:Nunito;font-weight:900}
+.wheelcard{position:relative}
+.badge{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;background:#fff;color:#ff4f7b;font-style:normal;font-family:Fredoka;font-weight:700;font-size:20px;display:grid;place-items:center;animation:bob .7s infinite alternate;z-index:1}
+.pw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pwb{border:0;border-radius:14px;background:linear-gradient(180deg,#3c2f8f,#2a1f6b);color:#fff;min-height:52px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35);position:relative}
+.pwb svg{width:20px;height:20px;fill:none;stroke:#ffd23f;stroke-width:2.2;stroke-linecap:round}
+.pwb b{position:absolute;top:-6px;right:-4px;background:#ff4f7b;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;border:2px solid #fff}
+.pwb:disabled{opacity:.4;cursor:default}
+.pwb.on{background:linear-gradient(180deg,#ffb11f,#ff6a3d);animation:wob .4s infinite alternate}
 /* chrome */
 .nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:rgba(22,15,58,.97);border-top:2px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
 .nav button{flex:1;max-width:110px;background:none;border:0;color:var(--mut);font-weight:900;font-size:11.5px;display:grid;justify-items:center;gap:2px;min-height:54px;cursor:pointer;border-radius:12px}
@@ -421,7 +440,7 @@ const MAXE=50,REGEN=30000;
 
 /* ---------- state ---------- */
 const KEY='casefiles-v1';
-const newDay=()=>({date:today(),sec:0,les:0,crush:0,deliv:0,obj:0,cl:0,rev:0,done:{},pause:false,goal:false});
+const newDay=()=>({date:today(),sec:0,spins:0,les:0,crush:0,deliv:0,obj:0,cl:0,rev:0,done:{},pause:false,goal:false});
 const fresh=()=>({xp:0,coins:60,energy:MAXE,enT:Date.now(),board:Array(42).fill(null),orders:[],cards:{},chap:0,streak:0,lastDay:null,cont:1,day:newDay(),clIdx:0,intro2:false,mute:false,les:{},gen:{},lesTab:'legal',evSet:1,evDeliv:0,crushLv:1,crushStars:{}});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -502,7 +521,7 @@ let cur='home';
 const NAV=[['home','Inicio','#ffd23f','<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>'],['les','Lecciones','#7ed957','<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>'],['crush','Crush','#ff4fa3','<circle cx="7" cy="7" r="3.5"/><rect x="13" y="3.5" width="7" height="7" rx="2"/><path d="M7 13.5l3.5 3.5L7 20.5 3.5 17z"/><circle cx="16.5" cy="17" r="3.5"/>'],['merge','Evidencia','#2de2e6','<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/>'],['clause','Cláusulas','#ff8a3d','<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h4"/>'],['case','Caso','#9b5cff','<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20"/>']];
 $('#nav').innerHTML=NAV.map(([k,l,c,ic])=>`<button data-v="${k}" style="--nc:${c}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('');
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b){tone('tap');go(b.dataset.v)}};
-const go=v=>{if(CR&&cur==='crush'&&v!=='crush'){CR.alive=false}cur=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='cards'&&b.dataset.v==='home')));window.scrollTo(0,0);try{speechSynthesis.cancel()}catch(_){}({home,les:lessons,crush,merge,clause:clauses,case:caseV,cards}[v])()};
+const go=v=>{if(CR&&cur==='crush'&&v!=='crush'){CR.alive=false}cur=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||((v==='cards'||v==='wheel')&&b.dataset.v==='home')));window.scrollTo(0,0);try{speechSynthesis.cancel()}catch(_){}({home,les:lessons,crush,merge,clause:clauses,case:caseV,cards,wheel}[v])()};
 
 /* ---------- home ---------- */
 const greet=()=>{const h=new Date().getHours();return (h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', abogada. '+pick(['Marco ya preparó el café.','La detective Rivera encontró una pista nueva.','El juez Harris no tolera retrasos.','Hay clientes esperando en recepción.','Ms. Vance quiere verte en su oficina.'])};
@@ -513,6 +532,7 @@ function home(){
  <section class="today"><div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#9b5cff"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="#ece3ff" stroke-width="13"/><circle id="rArc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><div><b id="rMin">0</b><small>de 30 min</small></div></div>
  <div><h2>Docket de hoy</h2><ul class="dock">${TASKS.map(t=>{const v=Math.min(d[t.k]||0,t.g),ok=d.done[t.k];return `<li class="${ok?'ok':''}"><button data-go="${t.v}"><span class="ck">${ok?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10300a" stroke-width="4"><path d="m4 12 5 5 11-11"/></svg>':''}</span><span>${t.t}</span><em>${v}/${t.g}</em></button></li>`}).join('')}</ul></div></section>
  <section class="modes">
+  <button class="mode wide wheelcard" data-go="wheel" style="--g:linear-gradient(135deg,#ffd23f,#ff8a3d 55%,#ff4fa3)"><b>Rueda de la fortuna</b><span>${spinsLeft()?`¡Tienes ${spinsLeft()} tiros hoy! Gana monedas y poderes`:'Vuelve mañana por 5 tiros nuevos'}</span>${spinsLeft()?`<i class="badge">${spinsLeft()}</i>`:''}</button>
   <button class="mode" data-go="les" data-tab="legal" style="--g:linear-gradient(135deg,#62c93c,#1fb5a0)"><b>Inglés jurídico</b><span>Lecciones de términos legales · unidad ${curUnit()+1}/${UNITS.length}</span></button>
   <button class="mode" data-go="les" data-tab="gen" style="--g:linear-gradient(135deg,#ffb11f,#ff4fa3)"><b>Inglés general</b><span>Gramática y básicos · unidad ${curGen()+1}/${GEN.length}</span></button>
   <button class="mode" data-go="crush" style="--g:linear-gradient(135deg,#ff4fa3,#ff8a3d)"><b>Legal Crush</b><span>Nivel ${Math.min(S.crushLv,30)} de 30 · palabras nuevas en cada nivel</span></button>
@@ -598,8 +618,8 @@ const lblC=w=>w.length>10?'s':w.length>7?'m':'';
 const rndT=()=>Math.floor(Math.random()*5);
 const startCrush=L=>{const g=[];for(let r=0;r<N;r++){g.push([]);for(let c=0;c<N;c++){let t;do{t=rndT()}while((c>1&&g[r][c-1].t===t&&g[r][c-2].t===t)||(r>1&&g[r-1][c].t===t&&g[r-2][c].t===t));g[r].push({id:++uid,t,sp:'',from:-(N-r)-2})}}
  CR={...L,grid:g,score:0,busy:false,sel:null,alive:true,over:false,els:{},said:0};
- V.innerHTML=`<div class="cgoal" id="goals"></div><div class="cboard" id="cb"><div class="bg">${'<i></i>'.repeat(N*N)}</div></div><p class="hint" id="crHint">Desliza o toca dos términos vecinos para cambiarlos.</p><div class="row"><button class="btn" id="crQ">Salir</button><button class="btn vio" id="crSh">Revolver (−2 movimientos)</button></div>`;
- drawGoals();drawCrush();bindCrush();
+ V.innerHTML=`<div class="cgoal" id="goals"></div><div class="cboard" id="cb"><div class="bg">${'<i></i>'.repeat(N*N)}</div></div><div class="pw" id="pw"></div><p class="hint" id="crHint">Desliza o toca dos términos vecinos para cambiarlos.</p><div class="row"><button class="btn" id="crQ">Salir</button><button class="btn vio" id="crSh">Revolver (−2 movimientos)</button></div>`;
+ drawGoals();drawCrush();bindCrush();drawPowers();
  $('#crQ').onclick=()=>{CR.alive=false;CR=null;crush()};
  $('#crSh').onclick=()=>{if(CR.busy||CR.moves<3)return;CR.moves-=2;reshuffle();tone('whoosh');drawGoals()}};
 const drawGoals=()=>{const G=$('#goals');if(!G)return;G.innerHTML=CR.goals.map(g=>`<div class="gbox ${g.got>=g.need?'done':''}"><svg class="gi" viewBox="0 0 40 40">${CS_[g.t](CC[g.t])}</svg><div><b>${Math.max(0,g.need-g.got)}</b><small>${CR.words[g.t][0]}</small></div></div>`).join('')+`<div class="moves"><b>${CR.moves}</b><small>movs</small></div>`};
@@ -612,8 +632,8 @@ const drawCrush=rebuild=>{const B=$('#cb');if(!B)return;if(rebuild){B.querySelec
 };
 const bindCrush=()=>{const B=$('#cb');let st=null;
  B.onpointerdown=e=>{const el=e.target.closest('.ct');if(!el||CR.busy)return;st={r:+el.dataset.r,c:+el.dataset.c,x:e.clientX,y:e.clientY,done:false};try{B.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
- B.onpointermove=e=>{if(!st||st.done)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)>18){st.done=true;const[r2,c2]=Math.abs(dx)>Math.abs(dy)?[st.r,st.c+Math.sign(dx)]:[st.r+Math.sign(dy),st.c];CR.sel=null;trySwap(st.r,st.c,r2,c2)}};
- B.onpointerup=()=>{if(!st)return;const s=st;st=null;if(s.done)return;const p=CR.sel;if(p&&Math.abs(p.r-s.r)+Math.abs(p.c-s.c)===1){CR.sel=null;trySwap(p.r,p.c,s.r,s.c)}else{CR.sel=(p&&p.r===s.r&&p.c===s.c)?null:{r:s.r,c:s.c};tone('tap');drawCrush()}};
+ B.onpointermove=e=>{if(!st||st.done||CR.hammer)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)>18){st.done=true;const[r2,c2]=Math.abs(dx)>Math.abs(dy)?[st.r,st.c+Math.sign(dx)]:[st.r+Math.sign(dy),st.c];CR.sel=null;trySwap(st.r,st.c,r2,c2)}};
+ B.onpointerup=()=>{if(!st)return;const s=st;st=null;if(s.done)return;if(CR.hammer){useHammer(s.r,s.c);return}const p=CR.sel;if(p&&Math.abs(p.r-s.r)+Math.abs(p.c-s.c)===1){CR.sel=null;trySwap(p.r,p.c,s.r,s.c)}else{CR.sel=(p&&p.r===s.r&&p.c===s.c)?null:{r:s.r,c:s.c};tone('tap');drawCrush()}};
  B.onpointercancel=()=>{st=null}};
 const inB=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
 const findRuns=g=>{const runs=[];for(let r=0;r<N;r++){let c=0;while(c<N){const t=g[r][c]&&g[r][c].t;let e=c+1;while(e<N&&g[r][e]&&g[r][e].t===t)e++;if(t!==undefined&&t!==null&&e-c>=3)runs.push({t,dir:'h',cells:Array.from({length:e-c},(_,k)=>[r,c+k])});c=e}}
@@ -647,7 +667,7 @@ const hasMove=()=>{const g=CR.grid;for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(g
 const reshuffle=()=>{let tries=0;do{const flat=CR.grid.flat();shuffle(flat);for(let r=0;r<N;r++)for(let c=0;c<N;c++)CR.grid[r][c]=flat[r*N+c];tries++}while((findRuns(CR.grid).length||!hasMove())&&tries<60);drawCrush()};
 const finishMove=async()=>{if(!CR||!CR.alive)return;drawGoals();
  if(CR.goals.every(g=>g.got>=g.need)){CR.over=true;await sleep(350);return crushWin()}
- if(CR.moves<=0){CR.over=true;await sleep(300);return crushLose()}
+ if(CR.moves<=0){inv();if(S.inv.moves>0){CR.busy=true;modal(`<div style="text-align:center"><h1>¡Sin movimientos!</h1><p>Tienes ${S.inv.moves} poder(es) de <b>+5 movimientos</b> de la Rueda de la fortuna. ¿Usar uno?</p><div class="row"><button class="btn" id="mNo">Rendirme</button><button class="btn red" id="mOk">Usar +5</button></div></div>`,false);$('#mOk').onclick=()=>{closeM();S.inv.moves--;CR.moves+=5;save();tone('coin');drawGoals();drawPowers();CR.busy=false};$('#mNo').onclick=async()=>{closeM();CR.over=true;crushLose()};return}CR.over=true;await sleep(300);return crushLose()}
  if(!hasMove()){toast('Sin jugadas posibles: revolviendo');tone('whoosh');reshuffle()}
  CR.busy=false};
 const STAR=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="${on?'#ffd23f':'rgba(255,255,255,.15)'}" stroke="${on?'#c48a00':'none'}" stroke-width="1"/></svg>`;
@@ -686,7 +706,7 @@ function merge(){
 }
 const renderBoard=p=>{const B=$('#board');if(B)B.innerHTML=S.board.map((it,i)=>`<div class="cell" data-i="${i}">${it?tileHtml(it,i===p?'pop':''):''}</div>`).join('')};
 const renderOrders=()=>{const O=$('#orders');if(!O)return;fillOrders();O.innerHTML=S.orders.map((o,i)=>{const ok=canDeliver(o);return `<article class="ord">${person(o.w,52)}<div class="who">${PEOPLE[o.w].n}</div><q>${o.line}</q><div class="need">${o.req.map(r=>`<div class="mini">${tileHtml(r)}${count(r.c,r.l)?'<span class="ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10300a" stroke-width="4"><path d="m4 12 5 5 11-11"/></svg></span>':''}</div>`).join('')}<div class="rw">+${o.xp} XP<br>+${o.coins} monedas</div></div><button class="btn ${ok?'lime':''}" data-d="${i}" ${ok?'':'disabled'}>${ok?'¡Entregar!':'Te faltan piezas'}</button></article>`}).join('');O.onclick=e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled)deliver(+b.dataset.d)}};
-const updEnergy=()=>{const t=$('#enTxt');if(!t)return;t.textContent=`${S.energy}/${MAXE}`;const b=$('#buy');if(b)b.innerHTML=S.energy<5?`<button class="btn gold big" id="buyB" style="margin-top:8px" ${S.coins<40?'disabled':''}>Comprar 10 de energía · 40 monedas</button>`:'';const bb=$('#buyB');if(bb)bb.onclick=()=>{if(S.coins>=40){S.coins-=40;S.energy+=10;tone('coin');updHdr();updEnergy();save()}}};
+const updEnergy=()=>{const t=$('#enTxt');if(!t)return;t.textContent=`${S.energy}/${MAXE}`;const b=$('#buy');if(b)b.innerHTML=(S.energy<5?`<button class="btn gold big" id="buyB" style="margin-top:8px" ${S.coins<40?'disabled':''}>Comprar 10 de energía · 40 monedas</button>`:'')+(inv().gold?`<button class="btn vio big" id="goldB" style="margin-top:8px">Usar ficha dorada (${S.inv.gold})</button>`:'');const gb=$('#goldB');if(gb)gb.onclick=goldTile;const bb=$('#buyB');if(bb)bb.onclick=()=>{if(S.coins>=40){S.coins-=40;S.energy+=10;tone('coin');updHdr();updEnergy();save()}}};
 const spawn=()=>{if(S.energy<1){tone('bad');toast('Sin energía: se recarga 1 cada 30 s. Mientras, juega Legal Crush',3200);return}const empty=S.board.map((x,i)=>x?-1:i).filter(i=>i>=0);if(!empty.length){tone('bad');toast('Tablero lleno: combina fichas o entrega pedidos');return}const want=S.orders.flatMap(o=>o.req.map(r=>r.c)),c=Math.random()<.6&&want.length?pick(want):pick(actK()),l=Math.random()<.12?2:1,i=pick(empty);S.board[i]={c,l};S.energy--;tone('whoosh');renderBoard(i);updEnergy();renderOrders();discover(c,l);save()};
 const drop=(i,j)=>{const a=S.board[i],b=S.board[j];if(i===j||!a){renderBoard();return}
  if(!b){S.board[j]=a;S.board[i]=null;tone('tap')}
@@ -708,6 +728,59 @@ const deliver=i=>{const o=S.orders[i],r=pick(o.req),x=IT[r.c][r.l-1],opts=shuffl
 const evBar=()=>{const b=$('#evbar');if(!b)return;const st=S.evSet||1,set=SETS[st-1],last=st>=SETS.length;b.innerHTML=`<div class="evb"><div><b>Expediente ${st} de ${SETS.length}</b><span>${set.t}</span></div>${last?'<small>Todos los expedientes desbloqueados</small>':`<div class="bar"><i style="width:${Math.min(100,(S.evDeliv||0)/EV_GOAL*100)}%"></i></div><small>${S.evDeliv||0}/${EV_GOAL} entregas para abrir el expediente ${st+1}</small>`}</div>`};
 const evCheck=()=>{if((S.evSet||1)<SETS.length&&(S.evDeliv||0)>=EV_GOAL){S.evSet=(S.evSet||1)+1;S.evDeliv=0;S.orders=[];fillOrders();save();return true}return false};
 const evUnlockModal=()=>{const set=SETS[S.evSet-1];tone('win');confetti(90);modal(`<div style="text-align:center">${person('vance',84)}<span class="tag" style="display:inline-block;margin-top:10px">¡Nuevo expediente!</span><h1 style="margin:10px 0 4px">${set.t}</h1><p>Ms. Vance te asignó casos nuevos: 25 palabras más para descubrir.</p></div><div class="newwords">${set.k.map(k=>`<div class="nw" style="cursor:default"><div class="mini" style="width:40px;height:40px">${tileHtml({c:k,l:1})}</div><span><b>${CH[k].n}</b><small>${IT[k].map(x=>x.en).join(' → ')}</small></span></div>`).join('')}</div><p class="mut">Las fichas viejas que tengas en el tablero las puedes archivar por monedas: tócalas.</p><button class="btn gold big" id="mOk">¡A trabajar!</button>`);$('#mOk').onclick=()=>{closeM();renderOrders();evBar()}};
+
+/* ---------- wheel of fortune ---------- */
+const SPINS=5;
+const PRIZES=[
+ {k:'coins',t:'50 monedas',l1:'50',l2:'monedas',c:'#ffd23f',ink:'#3a2700',w:14,d:'Para comprar energía en Evidencia.'},
+ {k:'xp',t:'+75 XP',l1:'+75',l2:'XP',c:'#9b5cff',ink:'#fff',w:12,d:'Te acerca a tu siguiente ascenso.'},
+ {k:'energy',t:'+15 de energía',l1:'+15',l2:'energía',c:'#2de2e6',ink:'#062a30',w:12,d:'Para abrir más cajas en Evidencia.'},
+ {k:'hammer',t:'Martillo',l1:'Martillo',l2:'Crush',c:'#ff8a3d',ink:'#fff',w:12,d:'En Legal Crush: rompe la ficha que quieras sin gastar movimiento.'},
+ {k:'moves',t:'+5 movimientos',l1:'+5 movs',l2:'Crush',c:'#ff4fa3',ink:'#fff',w:12,d:'En Legal Crush: úsalo cuando te quedes sin movimientos.'},
+ {k:'bomb',t:'Bomba de color',l1:'Bomba',l2:'Crush',c:'#e0244f',ink:'#fff',w:8,d:'En Legal Crush: convierte una ficha en bomba que limpia todo un color.'},
+ {k:'heart',t:'Corazón extra',l1:'Corazón',l2:'Lecciones',c:'#7ed957',ink:'#10300a',w:10,d:'En Lecciones: si te quedas sin vidas, se usa solo y te salva la lección.'},
+ {k:'gold',t:'Ficha dorada',l1:'Ficha',l2:'dorada',c:'#f5b301',ink:'#3a2700',w:10,d:'En Evidencia: aparece una ficha de nivel 3 que te piden los clientes.'},
+ {k:'cont',t:'Aplazamiento',l1:'Salva',l2:'racha',c:'#2f8cff',ink:'#fff',w:5,d:'Protege tu racha si un día no puedes practicar.'},
+ {k:'jackpot',t:'¡JACKPOT! 250 monedas + 150 XP',l1:'JACK',l2:'POT',c:'#1b1450',ink:'#ffd23f',w:5,d:'El premio mayor.'}
+];
+const INV_N={hammer:'Martillo',bomb:'Bomba',moves:'+5 movs',heart:'Corazón',gold:'Ficha dorada'};
+const inv=()=>{S.inv=Object.assign({hammer:0,bomb:0,moves:0,heart:0,gold:0},S.inv||{});return S.inv};
+const spinsLeft=()=>Math.max(0,SPINS-(S.day.spins||0));
+let WR=0,spinning=false;
+const wheelSvg=()=>{const N=PRIZES.length,A=360/N,R=148;let segs='';
+ PRIZES.forEach((p,i)=>{const a0=(i*A-A/2)*Math.PI/180,a1=(i*A+A/2)*Math.PI/180;segs+=`<path d="M0 0L${(R*Math.sin(a0)).toFixed(1)} ${(-R*Math.cos(a0)).toFixed(1)}A${R} ${R} 0 0 1 ${(R*Math.sin(a1)).toFixed(1)} ${(-R*Math.cos(a1)).toFixed(1)}Z" fill="${p.c}" stroke="#fff" stroke-width="2"/><g transform="rotate(${i*A})"><text y="-108" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${p.l1.length>6?13:16}" fill="${p.ink}">${p.l1}</text><text y="-90" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="10.5" fill="${p.ink}">${p.l2}</text></g>`});
+ const bulbs=Array.from({length:20},(_,i)=>{const a=i*18*Math.PI/180;return `<circle cx="${(158*Math.sin(a)).toFixed(1)}" cy="${(-158*Math.cos(a)).toFixed(1)}" r="4.5" fill="${i%2?'#fff':'#ffd23f'}" class="bulb ${i%2?'b2':''}"/>`}).join('');
+ return `<svg viewBox="-172 -172 344 344" class="wheel"><circle r="168" fill="#2a1f6b" stroke="#ffd23f" stroke-width="6"/>${bulbs}<g id="wrot" style="transform:rotate(${WR}deg)">${segs}</g><circle r="26" fill="#fff" stroke="#ffd23f" stroke-width="5"/><text y="6" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#5426b0">LAW</text><path d="M-16 -178 16 -178 0 -146Z" fill="#ff4f7b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`};
+function wheel(){V.onclick=null;inv();const left=spinsLeft();
+ V.innerHTML=`<section class="intro cr" style="text-align:center;padding-bottom:12px"><h1>Rueda de la fortuna</h1><p style="font-weight:800;margin:4px 0 0">${left?`Te quedan <b style="font-size:22px">${left}</b> de ${SPINS} tiros hoy`:'Ya usaste tus 5 tiros de hoy. ¡Vuelve mañana!'}</p></section>
+ <div class="wwrap">${wheelSvg()}</div>
+ <button class="btn gold big" id="spin" ${left&&!spinning?'':'disabled'}>${left?'¡GIRAR!':'Vuelve mañana'}</button>
+ <h2 style="margin:18px 0 8px">Tus poderes</h2><div class="invg">${Object.keys(INV_N).map(k=>`<div class="invc ${S.inv[k]?'':'zero'}"><b>${S.inv[k]}</b><span>${INV_N[k]}</span></div>`).join('')}</div>
+ <p class="mut" style="font-size:14px">El martillo, la bomba y los movimientos se usan dentro de Legal Crush. La ficha dorada, en Evidencia. El corazón se usa solo en Lecciones cuando te quedas sin vidas.</p>`;
+ $('#spin').onclick=spin}
+const spin=()=>{if(spinning||!spinsLeft())return;spinning=true;S.day.spins=(S.day.spins||0)+1;save();$('#spin').disabled=true;
+ const tot=PRIZES.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot,k=0;for(;k<PRIZES.length;k++){r-=PRIZES[k].w;if(r<0)break}k=Math.min(k,PRIZES.length-1);
+ const A=360/PRIZES.length,base=((-k*A-WR)%360+360)%360,R0=WR,R1=WR+360*6+base+(Math.random()*A*.6-A*.3),T=4800,t0=performance.now();let lastSeg=Math.floor((R0+A/2)/A);
+ tone('whoosh');
+ const step=now=>{const p=Math.min(1,(now-t0)/T),e=1-Math.pow(1-p,4),ang=R0+(R1-R0)*e,g=$('#wrot');if(g)g.style.transform=`rotate(${ang}deg)`;const sg=Math.floor((ang+A/2)/A);if(sg!==lastSeg){lastSeg=sg;tone('tap')}
+  if(p<1)requestAnimationFrame(step);else{WR=R1%360;spinning=false;award(PRIZES[k])}};
+ requestAnimationFrame(step)};
+const award=p=>{inv();
+ if(p.k==='coins')S.coins+=50;if(p.k==='xp')addXP(75);if(p.k==='energy')S.energy+=15;if(p.k==='cont')S.cont=(S.cont||0)+1;
+ if(p.k==='jackpot'){S.coins+=250;addXP(150)}
+ if(INV_N[p.k])S.inv[p.k]++;
+ save();updHdr();tone(p.k==='jackpot'?'win':'level');confetti(p.k==='jackpot'?140:60);
+ modal(`<div style="text-align:center"><div class="prize" style="--pc:${p.c};--pi:${p.ink}">${p.l1}<small>${p.l2}</small></div><h1 style="margin:12px 0 6px">${p.k==='jackpot'?p.t:'¡Ganaste '+p.t.toLowerCase().replace(/^\+/,'+')+'!'}</h1><p>${p.d}</p>${spinsLeft()?`<p class="mut">Te quedan ${spinsLeft()} tiros hoy.</p>`:''}<button class="btn gold big" id="mOk">${spinsLeft()?'¡Otra vez!':'¡Genial!'}</button></div>`);
+ $('#mOk').onclick=()=>{closeM();if(cur==='wheel'){wheel();if(spinsLeft())setTimeout(()=>{const b=$('#spin');b&&b.click()},250)}}};
+/* powers inside games */
+const drawPowers=()=>{const P=$('#pw');if(!P||!CR)return;inv();P.innerHTML=[['hammer','Martillo','<path d="m6 9 6-6 4 4-6 6z"/><path d="m11 10 8 8"/>'],['bomb','Bomba','<circle cx="11" cy="14" r="7"/><path d="M15 8l3-3M18 5l2 1"/>'],['moves','+5 movs','<path d="M12 5v14M5 12h14"/>']].map(([k,n,ic])=>`<button class="pwb ${CR.hammer&&k==='hammer'?'on':''}" data-pw="${k}" ${S.inv[k]?'':'disabled'}><svg viewBox="0 0 24 24">${ic}</svg><span>${n}</span><b>${S.inv[k]}</b></button>`).join('');
+ P.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>usePower(b.dataset.pw))};
+const usePower=async k=>{if(!CR||CR.busy||CR.over||!S.inv[k])return;
+ if(k==='hammer'){CR.hammer=!CR.hammer;tone('tap');toast(CR.hammer?'Toca la ficha que quieras romper':'Martillo guardado');drawPowers();return}
+ if(k==='moves'){S.inv.moves--;CR.moves+=5;tone('coin');drawGoals();drawPowers();save();return}
+ if(k==='bomb'){const cand=[];CR.grid.forEach((row,r)=>row.forEach((x,c)=>{if(x&&!x.sp)cand.push(x)}));if(!cand.length)return;const x=pick(cand);x.sp='b';S.inv.bomb--;tone('special');drawCrush();drawPowers();save();toast('¡Bomba lista! Cámbiala con cualquier ficha vecina');return}};
+const useHammer=async(r,c)=>{const x=CR.grid[r][c];if(!x)return;CR.hammer=false;CR.busy=true;S.inv.hammer--;save();tone('special');await clearIds(new Set([x.id]),1);await cascade(2);drawPowers();finishMove()};
+const goldTile=()=>{inv();if(!S.inv.gold)return;const empty=S.board.map((x,i)=>x?-1:i).filter(i=>i>=0);if(!empty.length){toast('Tablero lleno: haz espacio primero');return}const want=S.orders.flatMap(o=>o.req.map(r=>r.c)).filter(c=>actK().includes(c)),c=want.length?pick(want):pick(actK()),i=pick(empty);S.board[i]={c,l:3};S.inv.gold--;tone('level');confetti(30);renderBoard(i);renderOrders();updEnergy();discover(c,3);save()};
 
 /* ---------- clauses ---------- */
 let CLs=null;
@@ -832,7 +905,7 @@ const renderLs=()=>{const L=LS;if(L.i>=L.list.length||L.hearts<=0){endLesson();r
  if(e.t==='dict'){const inp=$('#dIn');inp.focus();const chk=()=>{if(!inp.value.trim())return;answerLs(norm(inp.value)===norm(e.w[0]),inp.value)};$('#chk').onclick=chk;inp.onkeydown=k=>{if(k.key==='Enter')chk()};return}
  if(e.t==='repeat'){bindSpeak(L,e.w[0],renderLs,answerLs);return}
  V.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answerLs(b.dataset.o===(e.t==='readEn'?e.w[1]:e.w[0]),b.dataset.o))};
-const answerLs=(ok,p,soft)=>{const L=LS,e=L.list[L.i];L.ans={ok,pick:p,soft};if(!ok&&soft){L.streak=0;tone('tap');renderLs();return}if(ok){L.right++;L.streak++;tone(L.streak>=3?'merge':'good');if(e.t!=='hearEs')say(e.w[0])}else{L.hearts--;L.streak=0;tone('bad');if(!L.retry.has(L.i)){L.retry.add(L.list.length);L.list.push({...e,opts:shuffle(e.opts?e.opts.slice():[])})}say(e.w[0])}renderLs()};
+const answerLs=(ok,p,soft)=>{const L=LS,e=L.list[L.i];L.ans={ok,pick:p,soft};if(!ok&&soft){L.streak=0;tone('tap');renderLs();return}if(ok){L.right++;L.streak++;tone(L.streak>=3?'merge':'good');if(e.t!=='hearEs')say(e.w[0])}else{L.hearts--;L.streak=0;tone('bad');if(L.hearts<=0&&inv().heart>0){S.inv.heart--;L.hearts=1;save();setTimeout(()=>{tone('level');toast('¡Corazón extra de la rueda! Sigues en la lección',3000)},400)}if(!L.retry.has(L.i)){L.retry.add(L.list.length);L.list.push({...e,opts:shuffle(e.opts?e.opts.slice():[])})}say(e.w[0])}renderLs()};
 const endLesson=()=>{const L=LS,u=L.u,pass=L.hearts>0;LS=null;
  if(pass){S.les[u]=Math.min((S.les[u]||0)+1,3);const xp=60+L.right*3;addXP(xp);S.day.les++;checkTask('les');tone('win');confetti(80);save()}else tone('bad');
  V.innerHTML=`<section class="intro ${pass?'cr':''}" style="text-align:center">${person(pass?'vance':'marco',96)}<h1 style="margin:10px 0">${pass?'¡Lección completa!':'Sin vidas'}</h1><p style="font-weight:800">${pass?`${L.right} aciertos · +${60+L.right*3} XP${S.les[u]===3?`<br>Unidad “${UNITS[u].t}” terminada.`:''}`:'Marco dice: nadie gana un juicio a la primera. Inténtalo otra vez.'}</p><div class="row"><button class="btn ${pass?'gold':'lime'}" id="ag">${pass?'Siguiente lección':'Reintentar'}</button><button class="btn" id="bk">Ver unidades</button></div></section>`;
@@ -896,7 +969,7 @@ const renderGs=()=>{const L=GS;if(L.i>=L.list.length||L.hearts<=0){endGen();retu
  if(e.t==='speak'){bindSpeak(L,e.full,renderGs,answerGs);return}
  if(e.t==='order'){$('#gpool').onclick=ev=>{const b=ev.target.closest('[data-p]');if(!b)return;tone('pop',e.picked.length+1);e.picked.push(e.pool.splice(+b.dataset.p,1)[0]);if(!e.pool.length){answerGs(e.picked.map(x=>x.w).join(' ')===e.full,'');return}renderGs()};$('#gslot').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;tone('tap');e.pool.push(e.picked.splice(+b.dataset.s,1)[0]);renderGs()};return}
  V.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answerGs(b.dataset.o===correct,b.dataset.o))};
-const answerGs=(ok,p,soft)=>{const L=GS,e=L.list[L.i];L.ans={ok,pick:p,soft};if(!ok&&soft){L.streak=0;tone('tap');renderGs();return}if(ok){L.right++;L.streak++;tone(L.streak>=3?'merge':'good')}else{L.hearts--;L.streak=0;tone('bad');if(!L.retry.has(L.i)){L.retry.add(L.list.length);L.list.push(mkGen(e.t,e.it,GEN[L.u].it))}}say(e.full);renderGs()};
+const answerGs=(ok,p,soft)=>{const L=GS,e=L.list[L.i];L.ans={ok,pick:p,soft};if(!ok&&soft){L.streak=0;tone('tap');renderGs();return}if(ok){L.right++;L.streak++;tone(L.streak>=3?'merge':'good')}else{L.hearts--;L.streak=0;tone('bad');if(L.hearts<=0&&inv().heart>0){S.inv.heart--;L.hearts=1;save();setTimeout(()=>{tone('level');toast('¡Corazón extra de la rueda! Sigues en la lección',3000)},400)}if(!L.retry.has(L.i)){L.retry.add(L.list.length);L.list.push(mkGen(e.t,e.it,GEN[L.u].it))}}say(e.full);renderGs()};
 const endGen=()=>{const L=GS,u=L.u,pass=L.hearts>0;GS=null;
  if(pass){S.gen[u]=Math.min((S.gen[u]||0)+1,3);const xp=60+L.right*3;addXP(xp);S.day.les++;checkTask('les');tone('win');confetti(80);save()}else tone('bad');
  V.innerHTML=`<section class="intro ${pass?'cr':''}" style="text-align:center">${person(pass?'vance':'marco',96)}<h1 style="margin:10px 0">${pass?'¡Lección completa!':'Sin vidas'}</h1><p style="font-weight:800">${pass?`${L.right} aciertos · +${60+L.right*3} XP${S.gen[u]===3?`<br>Unidad “${GEN[u].t}” terminada.`:''}`:'Repasa la mini-clase y vuelve a intentarlo.'}</p><div class="row"><button class="btn ${pass?'gold':'lime'}" id="ag">${pass?'Siguiente lección':'Reintentar'}</button><button class="btn" id="bk">Ver unidades</button></div></section>`;
