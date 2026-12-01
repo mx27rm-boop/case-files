@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800;900&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800;900&family=Special+Elite&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE: loud, candy-bright arcade energy wrapped around real legal English
    IDEA: an arcade cabinet for a law firm: glossy candy tiles, neon courthouse, case dossiers
@@ -242,11 +242,14 @@ button{font:inherit;color:inherit}
     <button class="btn lime" id="inst" style="display:none;min-height:44px;padding:8px 12px">Instalar</button>
     <button class="snd" id="snd" aria-label="Sonido"></button>
   </header>
-  <main id="view"></main>
+  <main id="view"><p style="text-align:center;padding:40px 0;font-weight:800">Cargando Case Files…</p></main>
 </div>
 <nav class="nav" id="nav"></nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<script>
+window.onerror=function(m,src,l,c){var v=document.getElementById("view");if(v)v.insertAdjacentHTML("afterbegin","<div style=\"background:#fff;color:#900;padding:12px;border-radius:12px;margin:10px 0;font:14px sans-serif\">Error: "+String(m).replace(/</g,"&lt;")+" (línea "+l+")<br>Mándale una captura de esto a quien te pasó la app.</div>")};
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
