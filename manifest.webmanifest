@@ -1,0 +1,17 @@
+{
+  "name": "Case Files · Legal English",
+  "short_name": "Case Files",
+  "description": "Inglés jurídico en juegos: lecciones, Legal Crush, evidencia, cláusulas y casos.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#160f3a",
+  "theme_color": "#160f3a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

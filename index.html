@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case Files</title>
+<meta name="theme-color" content="#160f3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800;900&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, candy-bright arcade energy wrapped around real legal English
+   IDEA: an arcade cabinet for a law firm: glossy candy tiles, neon courthouse, case dossiers
+   PICTURE: a neon courthouse at sunset; the match-3 and merge boards themselves
+   COLOUR and TYPE: indigo night, hot pink, cyan, sun yellow, lime, violet; Fredoka + Nunito, Special Elite only on dossiers
+   LAYOUT: one phone-width column, sticky rank bar, bottom nav */
+:root{--bg:#160f3a;--p1:#231a57;--p2:#2f2470;--line:#41368c;--paper:#fff7ec;--pink:#2a1f3d;--ink:#fbf8ff;--mut:#bdb3ea;--red:#ff4f7b;--hot:#ff4fa3;--cyan:#2de2e6;--sun:#ffd23f;--lime:#7ed957;--vio:#9b5cff;--org:#ff8a3d;--teal:#2de2e6;--gold:#ffd23f;color-scheme:dark}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:16px/1.5 'Nunito',system-ui,sans-serif;overflow-x:clip}
+body{background:radial-gradient(700px 420px at 100% 0,rgba(255,79,163,.35),transparent 60%),radial-gradient(700px 500px at 0 30%,rgba(45,226,230,.18),transparent 60%),radial-gradient(800px 600px at 50% 100%,rgba(155,92,255,.35),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+.app{max-width:560px;margin:0 auto;padding:0 14px 104px}
+h1,h2,h3{font-family:'Fredoka',system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:32px;text-wrap:balance}h2{font-size:23px}h3{font-size:18px}
+p{margin:.5em 0}
+.mut{color:var(--mut)}
+button{font:inherit;color:inherit}
+.btn{min-height:46px;border:0;border-radius:14px;padding:10px 16px;font-weight:900;background:var(--p2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn:focus-visible,.nav button:focus-visible,.chip:focus-visible,.opt:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn.red{background:linear-gradient(180deg,#ff6fa0,#ff3f7a);color:#fff;box-shadow:0 4px 0 #b0204e}
+.btn.teal{background:linear-gradient(180deg,#5ff0f2,#21c4d0);color:#062a30;box-shadow:0 4px 0 #128a93}
+.btn.gold{background:linear-gradient(180deg,#ffe27a,#ffc21f);color:#3a2700;box-shadow:0 4px 0 #b7860b}
+.btn.lime{background:linear-gradient(180deg,#a3f07c,#62c93c);color:#10300a;box-shadow:0 4px 0 #3d8a20}
+.btn.vio{background:linear-gradient(180deg,#b88bff,#8447f5);color:#fff;box-shadow:0 4px 0 #5426b0}
+.btn.big{width:100%;font-size:17px;min-height:56px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg,.ic{width:20px;height:20px;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>.btn{flex:1}
+/* header */
+.hdr{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:12px 0 10px;background:linear-gradient(var(--bg) 75%,transparent)}
+.rk{flex:1}
+.rk b{font-family:'Fredoka';font-weight:700;font-size:18px;background:linear-gradient(90deg,var(--sun),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{height:10px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden;margin:3px 0 2px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--vio),var(--hot));border-radius:9px;transition:width .5s}
+.rk small{font-size:13px;color:var(--mut)}
+.stat{display:flex;align-items:center;gap:4px;font-weight:900;font-size:16px;white-space:nowrap;background:rgba(255,255,255,.08);border-radius:999px;padding:6px 10px}
+.stat svg{width:20px;height:20px}
+.snd{background:rgba(255,255,255,.08);border:0;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+/* home */
+.hero{border-radius:22px;overflow:hidden;background:var(--p1);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.heroSvg{display:block;width:100%;height:auto}
+.heroTx{padding:14px 16px 16px;background:linear-gradient(135deg,#2a1d6e,#1d1550)}
+.heroTx h1 span{background:linear-gradient(90deg,var(--sun),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+.today{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;margin:16px 0;background:var(--paper);color:var(--pink);border-radius:20px;padding:14px;box-shadow:0 6px 0 #d9c7ff}
+.ring{position:relative;width:120px;height:120px}
+.ring svg{width:120px;height:120px;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.ring b{font-size:34px;font-weight:900;font-family:'Fredoka'}.ring small{font-size:13px}
+.today h2{color:#5426b0}
+.dock{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.dock button{width:100%;display:flex;gap:8px;align-items:center;background:none;border:0;padding:5px 0;text-align:left;cursor:pointer;color:var(--pink);font-weight:700;font-size:15px;min-height:36px}
+.dock .ck{width:22px;height:22px;border-radius:7px;border:2px solid #b7a6e8;flex:none;display:grid;place-items:center}
+.dock .ok .ck{background:var(--lime);border-color:var(--lime)}
+.dock .ok span{text-decoration:line-through;opacity:.55}
+.dock em{margin-left:auto;font-style:normal;font-weight:900;font-size:13px;color:#8a6fd0}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{border:0;border-radius:20px;padding:16px 14px;text-align:left;cursor:pointer;background:var(--g);min-height:118px;display:grid;align-content:space-between;gap:6px;position:relative;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.3);color:#fff}
+.mode::after{content:"";position:absolute;right:-24px;top:-24px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.18)}
+.mode b{font-family:'Fredoka';font-weight:700;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.mode span{font-size:14px;font-weight:700;opacity:.95}
+.mode.wide{grid-column:1/-1;min-height:auto}
+.foot{font-size:14px;color:var(--mut);text-align:center;margin-top:16px}
+/* merge */
+.orders{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px}
+.ord{flex:0 0 86%;scroll-snap-align:start;background:var(--paper);color:var(--pink);border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 10px;box-shadow:0 5px 0 #d9c7ff}
+.ord .av{width:52px;height:52px;grid-row:span 2}
+.ord .who{font-weight:900;font-size:14px;color:#5426b0}
+.ord q{font-size:14px;line-height:1.3;display:block;quotes:"“" "”"}
+.ord .need{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-top:6px}
+.mini{position:relative;width:46px;height:46px;flex:none}
+.mini .tile{inset:0;cursor:default}
+.mini .ok{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--lime);display:grid;place-items:center;border:2px solid var(--paper)}
+.ord .rw{font-size:13px;font-weight:900;color:#8a6fd0;margin-left:auto;text-align:right;line-height:1.2}
+.ord .btn{grid-column:1/-1;margin-top:6px;min-height:42px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:8px;background:linear-gradient(160deg,#2a1f6b,#1a1346);border:2px solid #4b3fa6;border-radius:20px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cell{aspect-ratio:1;border-radius:11px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);position:relative}
+.tile{position:absolute;inset:2px;border-radius:11px;display:grid;justify-items:center;align-content:center;gap:1px;background:var(--c);background-image:radial-gradient(circle at 30% 20%,rgba(255,255,255,.55),transparent 45%),linear-gradient(160deg,rgba(255,255,255,.15),rgba(0,0,0,.22));box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 -3px 0 rgba(0,0,0,.18);color:#fff;cursor:grab;touch-action:none}
+.tile svg{width:44%;height:auto;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.tile b{font-size:10.5px;line-height:1.05;text-align:center;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.55);padding:0 2px}
+.tile b.sm{font-size:9.5px;letter-spacing:-.02em}.tile b.xs{font-size:8.5px;letter-spacing:-.03em}
+.pips{position:absolute;top:4px;left:5px;display:flex;gap:2px}.pips i{width:4px;height:4px;border-radius:50%;background:#fff}
+.tile.l4{box-shadow:0 0 0 2px #fff,0 3px 0 rgba(0,0,0,.35)}
+.tile.l5{box-shadow:0 0 0 2px var(--sun),0 0 18px rgba(255,210,63,.9);animation:glow 1.6s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 2px var(--sun),0 0 28px rgba(255,79,163,.9)}}
+.ghost{position:fixed!important;inset:auto!important;pointer-events:none;z-index:50;transform:translate(-50%,-50%) scale(1.18) rotate(-4deg);opacity:.95}
+.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.4) rotate(-20deg)}60%{transform:scale(1.25) rotate(6deg)}100%{transform:scale(1)}}
+.mbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px;position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:4;background:rgba(22,15,58,.92);padding:8px;border-radius:18px;backdrop-filter:blur(6px)}
+.en{display:flex;align-items:center;gap:4px;font-weight:900;font-size:18px;color:var(--sun)}
+.hint{font-size:14px;color:var(--mut);text-align:center}
+/* cards */
+.cardx{background:var(--paper);color:var(--pink);border-radius:20px;overflow:hidden}
+.cardx .top{background:var(--c);background-image:radial-gradient(circle at 85% 0,rgba(255,255,255,.35),transparent 50%);padding:16px;display:flex;gap:14px;align-items:center;color:#fff}
+.cardx .top .mini{width:64px;height:64px}
+.cardx .top small{font-weight:900;font-size:13px;opacity:.95}
+.cardx .top h2{font-size:27px}
+.cardx .body{padding:14px 16px 16px}
+.cardx .es{font-size:20px;font-weight:900;color:#5426b0}
+.cardx .ex{font-style:italic;border-left:4px solid var(--c);padding-left:10px}
+.speak{background:none;border:2px solid currentColor;border-radius:50%;width:44px;height:44px;display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.cgrid{display:grid;gap:12px}
+.crow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cslot{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;cursor:pointer;display:grid;justify-items:center;gap:4px;min-height:96px;color:var(--ink)}
+.cslot .mini{width:42px;height:42px}
+.cslot small{font-size:11.5px;line-height:1.15;color:var(--mut)}
+.cslot.lock{cursor:default;opacity:.45;place-content:center;font-family:'Fredoka';font-size:26px}
+/* crush */
+.cgoal{display:flex;gap:8px;align-items:stretch;margin:6px 0 10px}
+.gbox{flex:1;background:var(--paper);color:var(--pink);border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 #d9c7ff}
+.gbox .gi{width:38px;height:38px;flex:none}
+.gbox b{font-family:'Fredoka';font-size:22px;line-height:1}
+.gbox small{display:block;font-size:12px;font-weight:800;color:#8a6fd0;line-height:1.1}
+.gbox.done{background:#dfffd0}
+.moves{flex:0 0 84px;background:linear-gradient(180deg,#ff6fa0,#ff3f7a);color:#fff;border-radius:16px;display:grid;place-content:center;text-align:center;box-shadow:0 4px 0 #b0204e}
+.moves b{font-family:'Fredoka';font-size:30px;line-height:1}.moves small{font-size:12px;font-weight:800}
+.cboard{position:relative;width:100%;max-width:min(100%,62vh);margin:0 auto;aspect-ratio:1;border-radius:22px;background:linear-gradient(160deg,#30227a,#1b1450);border:3px solid #5a49c2;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 40px rgba(155,92,255,.25)}
+.cboard .bg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);pointer-events:none}
+.cboard .bg i{border:1px solid rgba(255,255,255,.04)}
+.cboard .bg i:nth-child(odd){background:rgba(255,255,255,.035)}
+.ct{position:absolute;left:0;top:0;width:calc(100%/7);height:calc(100%/7);padding:3px;transition:transform .26s cubic-bezier(.3,1.4,.6,1);cursor:pointer}
+.ct .cn{width:100%;height:100%;position:relative;display:grid;place-items:center}
+.ct svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ct b{position:relative;font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);line-height:1;text-align:center;padding:0 2px;margin-top:2px;pointer-events:none}
+.ct.sel .cn{animation:wob .5s infinite alternate}
+@keyframes wob{from{transform:scale(1.08) rotate(-6deg)}to{transform:scale(1.08) rotate(6deg)}}
+.ct.boom .cn{animation:boom .26s forwards}
+@keyframes boom{to{transform:scale(1.6);opacity:0}}
+.ct.sp-h .cn::after,.ct.sp-v .cn::after{content:"";position:absolute;inset:18% 6%;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.85) 0 3px,transparent 3px 7px);mix-blend-mode:overlay}
+.ct.sp-v .cn::after{inset:6% 18%;background:repeating-linear-gradient(0deg,rgba(255,255,255,.85) 0 3px,transparent 3px 7px)}
+.ct.sp-b .cn{animation:rainbow 1.2s linear infinite}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+.spark{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:4;animation:spark .6s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.floatw{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:var(--paper);color:var(--pink);font-family:'Fredoka';font-weight:700;font-size:22px;padding:8px 16px;border-radius:16px;box-shadow:0 6px 0 var(--hot),0 10px 30px rgba(0,0,0,.4);white-space:nowrap;animation:fw 1.3s ease-out forwards}
+.floatw small{display:block;font-family:'Nunito';font-size:14px;color:#8a6fd0;text-align:center}
+@keyframes fw{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
+.combo{position:absolute;right:10px;top:10px;z-index:6;font-family:'Fredoka';font-size:26px;font-weight:700;color:var(--sun);text-shadow:0 3px 0 #b0204e;pointer-events:none;animation:fw 1s ease-out forwards}
+.stars{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.stars svg{width:54px;height:54px}
+.intro{background:var(--p1);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:6px}
+.intro.cr{background:linear-gradient(150deg,#ff4fa3,#9b5cff 55%,#2de2e6);border:0;color:#fff}
+.intro.cr h1{font-size:44px;text-shadow:0 4px 0 rgba(0,0,0,.2)}
+.score{display:flex;justify-content:space-between;font-weight:900;color:var(--mut);font-size:14px;margin-bottom:6px}
+.fb{border-radius:16px;padding:14px;margin:10px 0}
+.fb.y{background:rgba(126,217,87,.18);border:2px solid var(--lime)}
+.fb.n{background:rgba(255,79,123,.16);border:2px solid var(--red)}
+.fb b.t{font-size:19px;display:block}
+/* clauses */
+.slot{min-height:96px;border:3px dashed var(--line);border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin:12px 0;background:rgba(255,255,255,.04)}
+.slot.ok{border:3px solid var(--lime);background:rgba(126,217,87,.12)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--paper);color:var(--pink);border:0;border-radius:12px;padding:8px 12px;font-weight:900;min-height:44px;cursor:pointer;box-shadow:0 4px 0 var(--cc,#c7b3ff)}
+.chip.bad{background:#ffd0dc;box-shadow:0 4px 0 var(--red)}
+.chip.good{background:#dfffd0;box-shadow:0 4px 0 var(--lime)}
+.tag{display:inline-block;font-size:13px;font-weight:900;padding:2px 10px;border-radius:999px;background:var(--sun);color:#3a2700}
+/* case */
+.chap{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;margin-top:10px;color:var(--ink)}
+.chap .n{font-family:'Fredoka';font-weight:700;font-size:26px;color:var(--hot);text-align:center}
+.chap small{display:block;color:var(--mut);font-size:13px}
+.chap:disabled{opacity:.5;cursor:default}
+.dossier{background:var(--paper);color:var(--pink);border-radius:6px 18px 18px 18px;padding:18px;margin:12px 0;font-size:17px;line-height:1.65;position:relative;box-shadow:0 6px 0 #d9c7ff}
+.dossier::before{content:"CONFIDENTIAL";position:absolute;top:12px;right:14px;font-family:'Special Elite';color:var(--red);border:2px solid var(--red);padding:0 6px;transform:rotate(6deg);font-size:13px;opacity:.8}
+.dossier h2{margin:8px 0 10px;padding-right:110px;font-family:'Special Elite';font-weight:400}
+.g{background:none;border:0;padding:0;font:inherit;color:inherit;border-bottom:3px dotted var(--hot);cursor:pointer}
+.opt{display:block;width:100%;text-align:left;background:var(--p1);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;cursor:pointer;min-height:50px;font-weight:800;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.opt.y{border-color:var(--lime);background:rgba(126,217,87,.2)}
+.opt.n{border-color:var(--red);background:rgba(255,79,123,.18)}
+.opt.sel{border-color:var(--cyan);background:rgba(45,226,230,.16)}
+.opt:disabled{opacity:.45;cursor:default}
+/* lessons */
+.path{display:grid;gap:12px;margin-top:14px}
+.unit{background:var(--p1);border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:10px}
+.unit.cur{border-color:var(--lime);box-shadow:0 0 0 2px rgba(126,217,87,.35),0 8px 24px rgba(126,217,87,.15)}
+.unit.lockU{opacity:.5}
+.uh{display:flex;gap:12px;align-items:center}
+.uh small{display:block;color:var(--mut);font-size:13px}
+.un{width:46px;height:46px;border-radius:50%;background:var(--uc);color:#fff;display:grid;place-items:center;font-weight:900;font-size:21px;flex:none;font-family:'Fredoka';box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.dots{display:flex;gap:6px}.dots i{flex:1;height:10px;border-radius:9px;background:rgba(255,255,255,.1)}.dots i.on{background:var(--lime)}
+.lhead{display:flex;gap:12px;align-items:center;margin-top:4px}
+.hearts{display:flex;gap:1px}
+.prompt{background:var(--paper);color:var(--pink);border-radius:20px;padding:22px;text-align:center;font-family:'Fredoka';font-weight:700;font-size:32px;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 0 #d9c7ff}
+.prompt small{font-family:'Nunito';font-size:16px;color:#8a6fd0}
+.bigspk{width:100px;height:100px;border-radius:26px;border:0;background:linear-gradient(180deg,#5ff0f2,#21a8d0);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 0 #127a93;margin:6px 0 10px}
+.bigspk .ic{width:46px;height:46px}
+.din{width:100%;font:inherit;font-size:20px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--p1);color:var(--ink)}
+.din:focus{outline:none;border-color:var(--lime)}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lfoot{margin-top:16px;border-radius:18px;padding:14px;display:grid;gap:8px}
+.lfoot.y{background:rgba(126,217,87,.18);border:2px solid var(--lime)}
+.lfoot.n{background:rgba(255,79,123,.16);border:2px solid var(--red)}
+.lfoot .t{font-size:20px;font-family:'Fredoka'}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--p1);border:2px solid var(--line);border-radius:16px;padding:5px;margin:12px 0}
+.seg button{border:0;border-radius:12px;min-height:44px;font-weight:900;background:none;color:var(--mut);cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,#a3f07c,#62c93c);color:#10300a;box-shadow:0 3px 0 #3d8a20}
+.blank{display:inline-block;min-width:70px;border-bottom:3px solid var(--hot);color:#5426b0}
+.recbox{background:var(--paper);color:var(--pink);border-radius:18px;padding:14px;margin:6px 0 10px;box-shadow:0 5px 0 #d9c7ff}
+.recsc{display:flex;align-items:center;gap:12px}
+.recsc b{font-family:Fredoka;font-size:40px;line-height:1;color:var(--rc);text-shadow:0 2px 0 rgba(0,0,0,.15);background:#2a1f3d;border-radius:14px;padding:6px 12px}
+.recsc span{font-weight:900;font-size:17px}
+.rw{font-size:22px;font-family:Fredoka;font-weight:700;margin:10px 0 6px;line-height:1.3}
+.wok{color:#2f9a12}.wbad{color:#e0244f;text-decoration:underline wavy}
+.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,79,123,.25),0 4px 0 #b0204e}}
+/* chrome */
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:rgba(22,15,58,.97);border-top:2px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+.nav button{flex:1;max-width:110px;background:none;border:0;color:var(--mut);font-weight:900;font-size:11.5px;display:grid;justify-items:center;gap:2px;min-height:54px;cursor:pointer;border-radius:12px}
+.nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--nc);background:rgba(255,255,255,.07)}
+.modal{position:fixed;inset:0;background:rgba(10,6,30,.78);display:none;align-items:flex-end;justify-content:center;z-index:40;padding:12px}
+.modal.on{display:flex}
+.sheet{background:var(--p1);border:2px solid var(--line);border-radius:24px;max-width:520px;width:100%;padding:18px;max-height:90vh;overflow:auto;animation:up .3s cubic-bezier(.3,1.4,.6,1)}
+@keyframes up{from{transform:translateY(40px) scale(.95);opacity:0}}
+.toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,20px);background:var(--paper);color:var(--pink);padding:10px 16px;border-radius:14px;font-weight:900;box-shadow:0 5px 0 var(--hot),0 8px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center;font-size:15px}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.conf{position:fixed;width:10px;height:14px;z-index:70;pointer-events:none;top:40%;left:50%;border-radius:2px;animation:conf 1.4s ease-out forwards}
+@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(max-width:400px){.tile b{font-size:9.5px}.tile b.sm{font-size:8.5px}.tile b.xs{font-size:7.5px}.ct b{font-size:8px}.today{grid-template-columns:96px minmax(0,1fr)}.ring,.ring svg{width:96px;height:96px}.ring b{font-size:27px}h1{font-size:27px}.stat{padding:6px 7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="rk"><b id="rkName">Paralegal</b><div class="bar"><i id="xpBar"></i></div><small id="xpTxt"></small></div>
+    <div class="stat" title="Racha de días"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff4f7b"/><path d="M12 13c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffd23f"/></svg><span id="stk">0</span></div>
+    <div class="stat" title="Monedas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd23f"/><circle cx="12" cy="12" r="6" fill="none" stroke="#c48a00" stroke-width="2"/></svg><span id="coins">0</span></div>
+    <button class="btn lime" id="inst" style="display:none;min-height:44px;padding:8px 12px">Instalar</button>
+    <button class="snd" id="snd" aria-label="Sonido"></button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="nav" id="nav"></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const V=$('#view');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const dayN=s=>Date.parse(s+'T00:00:00Z')/864e5;
+const addDays=(s,n)=>new Date((dayN(s)+n)*864e5).toISOString().slice(0,10);
+
+/* ---------- content ---------- */
+const CH={
+ doc:{n:'Documents',c:'#2f8cff',ic:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>'},
+ evi:{n:'Evidence',c:'#ff3f7a',ic:'<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20"/>'},
+ tes:{n:'Testimony',c:'#9b5cff',ic:'<path d="M4 5h16v10H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>'},
+ crt:{n:'Court',c:'#ff9d1f',ic:'<path d="m6 9 6-6 4 4-6 6z"/><path d="m11 10 8 8"/><path d="M3 21h9"/>'},
+ inv:{n:'Investigation',c:'#1fc48a',ic:'<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="m9 12 2 2 4-4"/>'}
+};
+const KEYS=Object.keys(CH);
+const IT={
+ doc:[
+  {en:'Note',sh:'Note',es:'nota',def:'A short written message or record.',ex:'Marco left a note on the case file.'},
+  {en:'Memo',sh:'Memo',es:'memorándum',def:'An internal document that explains a legal issue.',ex:'The associate wrote a memo about the risks of the case.'},
+  {en:'Draft',sh:'Draft',es:'borrador',def:'A first version of a document; it is not final yet.',ex:'Please send me the draft before Friday.'},
+  {en:'Contract',sh:'Contract',es:'contrato',def:'An agreement between parties that the law can enforce.',ex:'Both parties signed the contract yesterday.'},
+  {en:'Binding Agreement',sh:'Binding',es:'acuerdo vinculante',def:'An agreement that legally obliges the parties to comply.',ex:'Once signed, the settlement becomes a binding agreement.'}],
+ evi:[
+  {en:'Clue',sh:'Clue',es:'pista',def:'A small sign that helps solve a mystery.',ex:'Detective Rivera found a clue next to Dock 7.'},
+  {en:'Evidence',sh:'Evidence',es:'pruebas / evidencia',def:'Information used to prove a fact. It is uncountable: say "a piece of evidence".',ex:'The police collected evidence at the scene.'},
+  {en:'Exhibit',sh:'Exhibit',es:'prueba ofrecida / anexo',def:'A document or object formally presented as evidence in court.',ex:'The broken watch was marked as Exhibit A.'},
+  {en:'Admissible Evidence',sh:'Admissible',es:'prueba admisible',def:'Evidence the judge allows the jury to consider.',ex:'The phone records are admissible evidence.'},
+  {en:'Smoking Gun',sh:'Smoking Gun',es:'prueba contundente',def:'Evidence that clearly proves who is guilty.',ex:"The victim's phone on his boat was the smoking gun."}],
+ tes:[
+  {en:'Hearsay',sh:'Hearsay',es:'testimonio de oídas',def:'A statement a witness heard from someone else. Usually not allowed in court.',ex:'"My friend told me he heard a fight" is hearsay.'},
+  {en:'Statement',sh:'Statement',es:'declaración',def:'What a person says or writes about the facts.',ex:'The night guard gave a statement to the police.'},
+  {en:'Affidavit',sh:'Affidavit',es:'declaración jurada (escrita)',def:'A written statement signed under oath.',ex:'The detective signed an affidavit to get a warrant.'},
+  {en:'Deposition',sh:'Deposition',es:'deposición (declaración antes del juicio)',def:'Testimony taken under oath outside court, before the trial.',ex:'We will take his deposition on Monday.'},
+  {en:'Sworn Testimony',sh:'Sworn',es:'testimonio bajo juramento',def:'What a witness says in court after promising to tell the truth.',ex:'Her sworn testimony convinced the jury.'}],
+ crt:[
+  {en:'Complaint',sh:'Complaint',es:'demanda (civil)',def:'The document that starts a civil lawsuit. Careful: "demand" is NOT "demanda".',ex:'The plaintiff filed a complaint against the company.'},
+  {en:'Summons',sh:'Summons',es:'emplazamiento / citatorio',def:'An official notice telling the defendant to respond or appear in court.',ex:'The defendant was served with a summons.'},
+  {en:'Motion',sh:'Motion',es:'moción / promoción',def:'A formal request asking the judge to decide something.',ex:'The defense filed a motion to dismiss.'},
+  {en:'Hearing',sh:'Hearing',es:'audiencia',def:'A session where the judge listens to both sides.',ex:'The hearing is scheduled for 9 a.m.'},
+  {en:'Verdict',sh:'Verdict',es:'veredicto',def:'The final decision of a jury.',ex:'The jury reached a unanimous verdict.'}],
+ inv:[
+  {en:'Tip',sh:'Tip',es:'aviso / pitazo',def:'Secret or useful information given to the police.',ex:'An anonymous tip led the police to the marina.'},
+  {en:'Lead',sh:'Lead',es:'línea de investigación',def:'A piece of information that may help solve a case.',ex:'The business card was a strong lead.'},
+  {en:'Suspect',sh:'Suspect',es:'sospechoso',def:'A person believed to have committed a crime.',ex:'Hale became the main suspect.'},
+  {en:'Warrant',sh:'Warrant',es:'orden judicial',def:'A document signed by a judge that allows a search or an arrest.',ex:'Judge Harris signed the search warrant.'},
+  {en:'Arrest',sh:'Arrest',es:'arresto / detención',def:'When the police take a person into custody.',ex:'The arrest happened at midnight.'}]
+};
+const ALL=KEYS.flatMap(c=>IT[c].map((x,i)=>({c,l:i+1,...x})));
+
+const PEOPLE={
+ vance:{n:'Ms. Vance, partner',bg:'#ff4fa3',skin:'#f0c9a8',hair:'#3b2418',hs:'bob',top:'#1d1550'},
+ rivera:{n:'Det. Ana Rivera',bg:'#2de2e6',skin:'#c98e62',hair:'#1b1210',hs:'pony',top:'#7a4a28',badge:1},
+ marco:{n:'Marco, paralegal',bg:'#ffd23f',skin:'#d9a47a',hair:'#2a1a12',hs:'short',top:'#2f8cff',glasses:1},
+ harris:{n:'Judge Harris',bg:'#9b5cff',skin:'#f3d2b8',hair:'#d4d4d4',hs:'gray',top:'#141414',robe:1},
+ reyes:{n:'Ms. Reyes, client',bg:'#7ed957',skin:'#b5784f',hair:'#3a2216',hs:'curly',top:'#ff8a3d'}
+};
+const WHO=[
+ {k:'rivera',lines:["I'm closing in on the killer. Bring me this:","My gut says this case needs:","No time to explain. Get me:"]},
+ {k:'marco',lines:["Ms. Vance wants this on her desk by 5 p.m.:","Quick! The client is waiting for:","I made coffee. Now I need:"]},
+ {k:'harris',lines:["Counsel, this court requires:","I will not proceed without:","Approach the bench with:"]},
+ {k:'reyes',lines:["Please, I need this to find justice for my brother:","My lawyer told me we need:","I can't sleep until I see:"]},
+ {k:'vance',lines:["Good work so far. Now I need:","The trial starts Monday. Bring me:","Impress me. I need:"]}
+];
+
+const CL=[
+ {p:['The parties','agree','to keep','this information','confidential.'],es:'Las partes acuerdan mantener esta información confidencial.',n:'agree to + verbo = acordar hacer algo.',lv:'B1'},
+ {p:['The Tenant','shall pay','the rent','on the first day','of each month.'],es:'El Arrendatario deberá pagar la renta el primer día de cada mes.',n:'shall = obligación en un contrato (deberá).',lv:'B1'},
+ {p:['The defendant','was charged with','first-degree murder','and pleaded','not guilty.'],es:'El acusado fue imputado por homicidio en primer grado y se declaró no culpable.',n:'charged with = acusado de · plead not guilty = declararse no culpable.',lv:'B1'},
+ {p:['This Agreement','shall be governed by','the laws','of the State of Texas.'],es:'Este Contrato se regirá por las leyes del Estado de Texas.',n:'governed by = regido por. Es la cláusula de ley aplicable.',lv:'B2'},
+ {p:['Either party','may terminate','this Agreement','upon thirty (30) days\'','written notice.'],es:'Cualquiera de las partes podrá terminar este Contrato mediante aviso por escrito con treinta (30) días de anticipación.',n:'may = permiso (podrá) · upon notice = mediante aviso.',lv:'B2'},
+ {p:['The witness','testified','that she saw','the suspect','leaving the marina','at midnight.'],es:'La testigo declaró que vio al sospechoso saliendo de la marina a medianoche.',n:'testify that = declarar que · see someone + -ing.',lv:'B2'},
+ {p:['The court','granted','the motion','to suppress','the evidence.'],es:'El tribunal concedió la moción para excluir las pruebas.',n:'motion to suppress = moción para excluir pruebas · granted = concedida.',lv:'B2'},
+ {p:['The Employee','shall not disclose','any Confidential Information','to any third party.'],es:'El Empleado no deberá revelar ninguna Información Confidencial a ningún tercero.',n:'shall not = prohibición · third party = tercero.',lv:'B2'},
+ {p:['The applicant','must submit','Form I-130','together with','proof of','the relationship.'],es:'El solicitante debe presentar el Formulario I-130 junto con prueba de la relación.',n:'I-130 = petición familiar ante USCIS · together with = junto con.',lv:'B2'},
+ {p:['Provided that','payment is received','on time,','no penalty','shall apply.'],es:'Siempre que el pago se reciba a tiempo, no se aplicará ninguna penalización.',n:'provided that = siempre que (condición).',lv:'C1'},
+ {p:['Notwithstanding','the foregoing,','the Company','may disclose','information','required by law.'],es:'No obstante lo anterior, la Compañía podrá revelar información requerida por ley.',n:'notwithstanding the foregoing = no obstante lo anterior.',lv:'C1'},
+ {p:['Each party','shall indemnify','and hold harmless','the other party','from any claims.'],es:'Cada parte deberá indemnizar y sacar en paz y a salvo a la otra parte de cualquier reclamación.',n:'indemnify and hold harmless = indemnizar y sacar en paz y a salvo.',lv:'C1'}
+];
+
+const CASE=[
+ {t:'A Body at the Marina',
+  x:"At 6:15 a.m., a fisherman found the {body|cuerpo / cadáver} of Daniel Reyes, a {wealthy|adinerado} {yacht broker|corredor de yates}, {floating|flotando} near Dock 7 of the Harbor Street Marina.\n\nDetective Ana Rivera arrived first. She noticed three {clues|pistas}: a broken watch stopped at 11:52, a wet business card, and a set of keys that did not {belong to|pertenecer a} the victim. \"This was not an accident,\" she said. \"Someone wanted it to look like one.\"\n\nAt the {firm|despacho}, Marco, the {paralegal|asistente jurídico}, opened a new case file. Then the phone rang: the victim's sister wants to {hire|contratar} the firm. Ms. Vance, the senior partner, looked at you. \"You're the {associate|abogada asociada} on this one.\"",
+  q:[["What time did the watch stop?",["11:52","6:15","7:00"],0],["Who found the body?",["A fisherman","Detective Rivera","Marco"],0],["“The keys did not belong to the victim” means…",["The keys were not his","The victim lost the keys","The keys were broken"],0]]},
+ {t:'The Suspects',
+  x:"Marco {printed|imprimió} the list of suspects and {pinned|clavó} it to the wall. The wet business card belonged to Marcus Hale, the victim's {business partner|socio}. Last month, Reyes {accused|acusó} Hale of {stealing|robar} money from the company.\n\nThe second suspect is Laura Reyes, the victim's {ex-wife|exesposa}, who will {inherit|heredar} his boat. The night guard, Tom, told Detective Rivera: \"A friend told me he heard two men {arguing|discutiendo} on Dock 7.\" Rivera frowned. \"That's {hearsay|testimonio de oídas}, Tom. I need someone who heard it directly.\"\n\nThen she asked Judge Harris for a {warrant|orden judicial} to search Hale's office. The judge read the {affidavit|declaración jurada} carefully, adjusted his glasses, and signed it. \"{Granted|Concedida},\" he said.",
+  q:[["Who does the business card belong to?",["Marcus Hale","Laura Reyes","Tom"],0],["Why is Tom's information a problem?",["It's hearsay: he didn't hear it himself","Tom is the killer","Tom only speaks Spanish"],0],["What did Judge Harris sign?",["A warrant","A contract","A verdict"],0]]},
+ {t:'The Deposition',
+  x:"Two weeks later, you took Marcus Hale's {deposition|deposición} in a small conference room. A {court reporter|taquígrafo judicial} {wrote down|anotó} every word.\n\n\"Where were you on the night of March 3rd?\" you asked. \"At home. I went to bed at 11:30,\" Hale answered. But you had his phone {records|registros}. \"Mr. Hale, your phone connected to a {tower|antena} next to the marina at 11:48. Can you explain that?\"\n\nHis attorney stood up. \"Objection. Calls for {speculation|especulación}.\" You {rephrased|reformulaste} the question: \"Were you at the marina that night?\" Hale looked at his lawyer, then at the table. \"I want to talk to my attorney,\" he {whispered|susurró}. Across the table, Marco gave you a quiet thumbs-up.",
+  q:[["What does a court reporter do?",["Writes down everything that is said","Writes news for a newspaper","Decides the case"],0],["What did the phone records show?",["Hale's phone was near the marina at 11:48","Hale called the victim","Hale was at home"],0],["What did you do after the objection?",["You rephrased the question","You ended the deposition","You called the police"],0]]},
+ {t:'The Judge Decides',
+  x:"At the {hearing|audiencia}, Hale's attorney {filed|presentó} a {motion to suppress|moción para excluir pruebas} the keys. \"The police found them without a warrant,\" he {argued|argumentó}. You stood up. \"{Your Honor|Su Señoría}, the keys were found in a public area of the marina. No warrant was {required|necesaria}.\"\n\nJudge Harris {stared|miró fijamente} at both lawyers for a long time. \"Motion {denied|negada},\" he said. The keys opened the cabin of Hale's boat, where Detective Rivera found the victim's broken phone.\n\nThe next morning, Hale's attorney called your office. His client wanted a {plea deal|acuerdo de culpabilidad}. Hale {pleaded guilty|se declaró culpable} to second-degree murder and was {sentenced|condenado} to twenty years in prison. Back at the firm, Ms. Vance shook your hand. \"Case closed. Welcome to the team.\"",
+  q:[["What is a “motion to suppress”?",["A request to exclude evidence","A request to delay the trial","A request for money"],0],["Why was no warrant required?",["The keys were in a public area","Hale gave permission","The judge was in a hurry"],0],["What was Hale's sentence?",["Twenty years in prison","Life in prison","A fine"],0]]}
+];
+
+const UNITS=[
+ {t:'La corte',c:'#ff4fa3',w:[['plaintiff','demandante'],['defendant','demandado / acusado'],['judge','juez'],['jury','jurado'],['witness','testigo'],['attorney','abogado'],['court clerk','secretario del juzgado'],['bailiff','alguacil']]},
+ {t:'Derecho penal',c:'#ff8a3d',w:[['murder','homicidio / asesinato'],['charge','cargo / imputación'],['guilty','culpable'],['innocent','inocente'],['bail','fianza'],['sentence','pena / condena'],['prosecutor','fiscal'],['plea deal','acuerdo de culpabilidad']]},
+ {t:'Proceso civil',c:'#ffd23f',w:[['lawsuit','juicio / demanda'],['complaint','escrito de demanda'],['discovery','etapa de pruebas'],['settlement','acuerdo / convenio'],['damages','daños y perjuicios'],['appeal','apelación'],['judgment','sentencia'],['claim','reclamación']]},
+ {t:'Contratos',c:'#7ed957',w:[['agreement','acuerdo / contrato'],['clause','cláusula'],['party','parte'],['breach','incumplimiento'],['termination','terminación'],['liability','responsabilidad'],['signature','firma'],['amendment','modificación / adenda']]},
+ {t:'Migración',c:'#2de2e6',w:[['visa','visa'],['asylum','asilo'],['green card','residencia permanente'],['citizenship','ciudadanía'],['deportation','deportación'],['petition','petición'],['interview','entrevista'],['legal status','estatus migratorio']]},
+ {t:'La oficina',c:'#9b5cff',w:[['deadline','plazo / fecha límite'],['client','cliente'],['case file','expediente'],['meeting','reunión'],['schedule','agenda'],['fee','honorarios'],['law firm','despacho de abogados'],['paralegal','asistente jurídico']]}
+];
+
+const TASKS=[
+ {k:'les',t:'Completa 1 lección (jurídica o general)',g:1,v:'les'},
+ {k:'crush',t:'Gana 1 nivel de Legal Crush',g:1,v:'crush'},
+ {k:'deliv',t:'Entrega 3 pedidos en Evidencia',g:3,v:'merge'},
+ {k:'cl',t:'Arma 3 cláusulas',g:3,v:'clause'},
+ {k:'rev',t:'Repasa 8 cartas o lee un capítulo',g:8,v:'cards'}
+];
+const RANKS=[[0,'Paralegal'],[4000,'Associate'],[12000,'Senior Associate'],[30000,'Partner'],[60000,'Judge']];
+const MAXE=50,REGEN=30000;
+
+/* ---------- state ---------- */
+const KEY='casefiles-v1';
+const newDay=()=>({date:today(),sec:0,les:0,crush:0,deliv:0,obj:0,cl:0,rev:0,done:{},pause:false,goal:false});
+const fresh=()=>({xp:0,coins:60,energy:MAXE,enT:Date.now(),board:Array(42).fill(null),orders:[],cards:{},chap:0,streak:0,lastDay:null,cont:1,day:newDay(),clIdx:0,intro2:false,mute:false,les:{},gen:{},lesTab:'legal',crushLv:1,crushStars:{}});
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign(fresh(),S||{});
+S.day=Object.assign(newDay(),S.day);
+S.orders=(S.orders||[]).filter(o=>PEOPLE[o.w]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- sound & speech ---------- */
+let AC=null;
+const ac=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+const note=(f,d,st=0,type='triangle',vol=.18,f2=0)=>{const a=ac(),t=a.currentTime+st,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)};
+const noise=(d,st=0,freq=1800,vol=.15)=>{const a=ac(),t=a.currentTime+st,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(freq*3,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d)};
+const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760];
+const SFX={
+ tap:()=>note(660,.06,0,'sine',.12,880),
+ swap:()=>{note(500,.09,0,'sine',.12,900);noise(.08,0,2500,.05)},
+ pop:c=>{const f=SCALE[Math.min(c-1,9)];note(f,.14,0,'sine',.22);note(f*2,.1,.02,'triangle',.08);noise(.06,0,3000,.06)},
+ merge:()=>{note(523,.1,0,'triangle',.18);note(784,.12,.07,'triangle',.18);note(1047,.22,.14,'sine',.2);noise(.15,0,1200,.06)},
+ good:()=>{note(784,.1,0,'sine',.2);note(1175,.22,.09,'sine',.2)},
+ coin:()=>{note(988,.08,0,'square',.08);note(1319,.3,.08,'square',.08)},
+ bad:()=>{note(220,.18,0,'sawtooth',.08,160);note(180,.25,.12,'sawtooth',.07,120)},
+ special:()=>{note(300,.45,0,'sawtooth',.07,1800);noise(.45,0,800,.1);[0,1,2,3].forEach(i=>note(1319+i*220,.12,.25+i*.06,'sine',.1))},
+ whoosh:()=>noise(.25,0,600,.12),
+ level:()=>{[523,659,784,1047].forEach((f,i)=>note(f,.14,i*.1,'triangle',.18));[523,659,784].forEach(f=>note(f*2,.6,.42,'sine',.09))},
+ win:()=>{[784,880,988,1047,1175,1319,1568].forEach((f,i)=>note(f,.12,i*.07,'square',.06));[523,659,784,1047].forEach(f=>note(f,.9,.55,'triangle',.12));noise(.5,.55,4000,.05)}
+};
+const tone=(k,x)=>{if(S.mute)return;try{SFX[k](x)}catch(e){}};
+const say=(t,lang='en-US',rate=.88)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;const re=lang.startsWith('es')?/^es/i:/en[-_]US/i;const v=speechSynthesis.getVoices().find(v=>re.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){toast('Tu navegador no permite leer en voz alta.')}};
+const SPK='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const BOLT='<svg class="ic" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#ffd23f"/></svg>';
+
+/* ---------- ui helpers ---------- */
+let tT=null;
+const toast=(m,ms=2400)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms)};
+const modal=(html,dismiss=true)=>{const m=$('#modal');$('#sheet').innerHTML=html;m.classList.add('on');m.onclick=e=>{if(dismiss&&e.target===m)closeM()};return $('#sheet')};
+const closeM=()=>$('#modal').classList.remove('on');
+const CONF=['#ff4fa3','#ffd23f','#2de2e6','#7ed957','#9b5cff','#ff8a3d'];
+const confetti=(n=48)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='conf';d.style.background=pick(CONF);d.style.setProperty('--x',(Math.random()*400-200)+'px');d.style.setProperty('--y',(Math.random()*-360+100)+'px');d.style.setProperty('--r',(Math.random()*900)+'deg');document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}};
+
+/* people */
+const HAIR={
+ bob:h=>`<path d="M30 50Q28 18 50 18Q72 18 70 50L70 62Q64 52 64 36Q50 28 36 36Q36 52 30 62Z" fill="${h}"/>`,
+ pony:h=>`<path d="M32 44Q32 19 50 19Q68 19 68 44Q60 30 45 32Q38 34 32 44Z" fill="${h}"/><ellipse cx="72" cy="34" rx="7" ry="13" fill="${h}" transform="rotate(25 72 34)"/>`,
+ short:h=>`<path d="M32 42Q33 20 50 20Q67 20 68 42Q61 29 50 30Q39 29 32 42Z" fill="${h}"/>`,
+ gray:h=>`<path d="M32 46Q30 26 40 24Q50 20 60 24Q70 26 68 46Q66 36 62 34Q50 30 38 34Q34 36 32 46Z" fill="${h}"/>`,
+ curly:h=>`<g fill="${h}"><circle cx="35" cy="34" r="9"/><circle cx="44" cy="24" r="9"/><circle cx="56" cy="24" r="9"/><circle cx="65" cy="34" r="9"/><circle cx="31" cy="47" r="7"/><circle cx="69" cy="47" r="7"/></g>`
+};
+const person=(k,s=48)=>{const p=PEOPLE[k];return `<svg class="av" viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${p.bg}"/><circle cx="50" cy="50" r="48" fill="url(#avg)" opacity=".0"/><path d="M14 100Q18 70 50 68Q82 70 86 100Z" fill="${p.top}"/>${p.robe?'<path d="M40 70 50 84 60 70Z" fill="#fff"/>':''}${k==='vance'?'<path d="M42 70 50 86 58 70Z" fill="#fff"/>':''}${k==='marco'?'<path d="M44 70 50 78 56 70Z" fill="#fff"/><path d="M49 74h2l2 14h-6z" fill="#1d1550"/>':''}<rect x="44" y="58" width="12" height="12" fill="${p.skin}"/><ellipse cx="50" cy="44" rx="18" ry="21" fill="${p.skin}"/>${HAIR[p.hs](p.hair)}<circle cx="43" cy="46" r="2.4" fill="#2a1a12"/><circle cx="57" cy="46" r="2.4" fill="#2a1a12"/><path d="M43 55Q50 61 57 55" fill="none" stroke="#7a3a2a" stroke-width="2.2" stroke-linecap="round"/>${p.glasses?'<g fill="none" stroke="#1d1550" stroke-width="2"><circle cx="43" cy="46" r="6"/><circle cx="57" cy="46" r="6"/><path d="M49 46h2"/></g>':''}${p.badge?'<path d="M32 82l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffd23f"/>':''}</svg>`};
+const heroSvg=()=>`<svg viewBox="0 0 360 180" class="heroSvg" role="img" aria-label="Un juzgado de noche con luces de colores">
+<defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f8f"/><stop offset=".55" stop-color="#b23aa8"/><stop offset="1" stop-color="#ff7a59"/></linearGradient><radialGradient id="hsun"><stop offset="0" stop-color="#fff3a0"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient><linearGradient id="hc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e6dcff"/></linearGradient></defs>
+<rect width="360" height="180" fill="url(#hs)"/>
+<circle cx="180" cy="120" r="80" fill="url(#hsun)" opacity=".85"/>
+<g fill="#fff" opacity=".9"><circle cx="40" cy="24" r="1.5"/><circle cx="90" cy="14" r="1"/><circle cx="300" cy="20" r="1.5"/><circle cx="330" cy="44" r="1"/><circle cx="250" cy="12" r="1"/><circle cx="20" cy="60" r="1"/></g>
+<path d="M0 150v-40h22v-18h16v58zM300 150v-52h18v-14h14v14h14v52zM40 150v-28h18v28zM330 150v-20h30v20z" fill="#2a1460" opacity=".8"/>
+<path d="M98 66 180 30 262 66Z" fill="url(#hc)"/><path d="M110 62 180 38 250 62Z" fill="#ffd23f" opacity=".25"/>
+<rect x="104" y="66" width="152" height="10" fill="#f3edff"/>
+<text x="180" y="59" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#5426b0" letter-spacing="3">JUSTICE</text>
+<g fill="url(#hc)"><rect x="112" y="78" width="12" height="58" rx="3"/><rect x="137" y="78" width="12" height="58" rx="3"/><rect x="162" y="78" width="12" height="58" rx="3"/><rect x="187" y="78" width="12" height="58" rx="3"/><rect x="212" y="78" width="12" height="58" rx="3"/><rect x="237" y="78" width="12" height="58" rx="3"/></g>
+<rect x="100" y="136" width="160" height="8" fill="#efe6ff"/><rect x="92" y="144" width="176" height="8" fill="#ddd0ff"/><rect x="84" y="152" width="192" height="28" fill="#c4b2ff"/>
+<g transform="translate(44 70)"><path d="M18 0v46M6 46h24" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/><path d="M0 10h36" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/><path d="M0 10-6 26h12zM36 10l-6 16h12z" fill="#ffd23f"/></g>
+<g transform="translate(292 74) rotate(-25)"><rect x="0" y="0" width="34" height="14" rx="3" fill="#2de2e6"/><rect x="14" y="14" width="6" height="30" rx="2" fill="#ff4fa3"/></g>
+<g><rect x="20" y="132" width="30" height="38" rx="3" fill="#fff7ec" transform="rotate(-10 35 151)"/><path d="M26 142h18M26 150h18M26 158h12" stroke="#9b5cff" stroke-width="2" transform="rotate(-10 35 151)"/></g>
+<g fill="#7ed957"><circle cx="300" cy="140" r="5"/></g><g fill="#2de2e6"><circle cx="318" cy="156" r="4"/></g><g fill="#ffd23f"><circle cx="72" cy="40" r="4"/></g><g fill="#ff4fa3"><circle cx="286" cy="34" r="4"/></g>
+</svg>`;
+
+/* ---------- progress ---------- */
+const rankIdx=x=>{let i=0;RANKS.forEach((r,k)=>{if(x>=r[0])i=k});return i};
+const updHdr=()=>{const i=rankIdx(S.xp),lo=RANKS[i][0],nx=RANKS[i+1];$('#rkName').textContent=RANKS[i][1];$('#xpBar').style.width=(nx?(S.xp-lo)/(nx[0]-lo)*100:100)+'%';$('#xpTxt').textContent=nx?`${S.xp.toLocaleString('es-MX')} XP · ${nx[1]} en ${(nx[0]-S.xp).toLocaleString('es-MX')}`:`${S.xp.toLocaleString('es-MX')} XP · rango máximo`;$('#stk').textContent=S.streak;$('#coins').textContent=S.coins;$('#snd').innerHTML=S.mute?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#bdb3ea" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>':SPK};
+const addXP=n=>{const a=rankIdx(S.xp);S.xp+=n;const b=rankIdx(S.xp);updHdr();if(b>a){tone('win');confetti(80);modal(`<div style="text-align:center">${heroSvg()}<h1 style="margin-top:14px">¡Ascenso!</h1><p>Ahora eres <b style="color:var(--sun)">${RANKS[b][1]}</b> en Vance &amp; Reyes LLP.</p><p class="mut">Los clientes ahora piden pruebas más avanzadas.</p><button class="btn gold big" id="mOk">Seguir trabajando</button></div>`);$('#mOk').onclick=closeM}};
+const checkTask=k=>{const t=TASKS.find(t=>t.k===k);if(t&&S.day[k]>=t.g&&!S.day.done[k]){S.day.done[k]=1;addXP(50);setTimeout(()=>{tone('coin');toast('Tarea del docket cumplida · +50 XP')},500)}save()};
+const rollDay=()=>{if(S.day.date!==today()){S.day=newDay();save()}};
+const streakHit=()=>{const t=today();if(S.lastDay===t)return;if(S.lastDay){const gap=dayN(t)-dayN(S.lastDay)-1;if(gap<=0)S.streak++;else if(S.cont>=gap){S.cont-=gap;S.streak++;toast(`Usaste ${gap} aplazamiento(s) y salvaste tu racha`,3500)}else S.streak=1}else S.streak=1;S.lastDay=t;if(S.streak%7===0&&S.cont<3){S.cont++;setTimeout(()=>toast('¡7 días seguidos! Ganaste un aplazamiento extra',3500),2600)}tone('level');toast(`Racha: ${S.streak} día(s)`);updHdr();save()};
+const regen=()=>{if(S.energy>=MAXE){S.enT=Date.now();return}const g=Math.floor((Date.now()-S.enT)/REGEN);if(g>0){S.energy=Math.min(MAXE,S.energy+g);S.enT+=g*REGEN}};
+
+/* ---------- navigation ---------- */
+let cur='home';
+const NAV=[['home','Inicio','#ffd23f','<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>'],['les','Lecciones','#7ed957','<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>'],['crush','Crush','#ff4fa3','<circle cx="7" cy="7" r="3.5"/><rect x="13" y="3.5" width="7" height="7" rx="2"/><path d="M7 13.5l3.5 3.5L7 20.5 3.5 17z"/><circle cx="16.5" cy="17" r="3.5"/>'],['merge','Evidencia','#2de2e6','<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/>'],['clause','Cláusulas','#ff8a3d','<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h4"/>'],['case','Caso','#9b5cff','<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20"/>']];
+$('#nav').innerHTML=NAV.map(([k,l,c,ic])=>`<button data-v="${k}" style="--nc:${c}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b){tone('tap');go(b.dataset.v)}};
+const go=v=>{if(CR&&cur==='crush'&&v!=='crush'){CR.alive=false}cur=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='cards'&&b.dataset.v==='home')));window.scrollTo(0,0);try{speechSynthesis.cancel()}catch(_){}({home,les:lessons,crush,merge,clause:clauses,case:caseV,cards}[v])()};
+
+/* ---------- home ---------- */
+const greet=()=>{const h=new Date().getHours();return (h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', abogada. '+pick(['Marco ya preparó el café.','La detective Rivera encontró una pista nueva.','El juez Harris no tolera retrasos.','Hay clientes esperando en recepción.','Ms. Vance quiere verte en su oficina.'])};
+const curUnit=()=>{let u=0;while(u<UNITS.length-1&&(S.les[u]||0)>=3)u++;return u};
+function home(){
+ const d=S.day,disc=Object.keys(S.cards).length,due=Object.values(S.cards).filter(c=>c.due<=today()).length;
+ V.innerHTML=`<section class="hero">${heroSvg()}<div class="heroTx"><h1>Vance &amp; Reyes <span>LLP</span></h1><p class="mut">${greet()}</p></div></section>
+ <section class="today"><div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#9b5cff"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="#ece3ff" stroke-width="13"/><circle id="rArc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><div><b id="rMin">0</b><small>de 30 min</small></div></div>
+ <div><h2>Docket de hoy</h2><ul class="dock">${TASKS.map(t=>{const v=Math.min(d[t.k]||0,t.g),ok=d.done[t.k];return `<li class="${ok?'ok':''}"><button data-go="${t.v}"><span class="ck">${ok?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10300a" stroke-width="4"><path d="m4 12 5 5 11-11"/></svg>':''}</span><span>${t.t}</span><em>${v}/${t.g}</em></button></li>`}).join('')}</ul></div></section>
+ <section class="modes">
+  <button class="mode" data-go="les" data-tab="legal" style="--g:linear-gradient(135deg,#62c93c,#1fb5a0)"><b>Inglés jurídico</b><span>Lecciones de términos legales · unidad ${curUnit()+1}/${UNITS.length}</span></button>
+  <button class="mode" data-go="les" data-tab="gen" style="--g:linear-gradient(135deg,#ffb11f,#ff4fa3)"><b>Inglés general</b><span>Gramática y básicos · unidad ${curGen()+1}/${GEN.length}</span></button>
+  <button class="mode" data-go="crush" style="--g:linear-gradient(135deg,#ff4fa3,#ff8a3d)"><b>Legal Crush</b><span>Nivel ${S.crushLv} · junta 3 términos iguales</span></button>
+  <button class="mode" data-go="merge" style="--g:linear-gradient(135deg,#21c4d0,#2f8cff)"><b>Evidencia</b><span>Combina pistas y entrega pedidos</span></button>
+  <button class="mode" data-go="clause" style="--g:linear-gradient(135deg,#ffb11f,#ff6a3d)"><b>Cláusulas</b><span>Desarma y arma contratos reales</span></button>
+  <button class="mode" data-go="case" style="--g:linear-gradient(135deg,#9b5cff,#5426b0)"><b>Caso 001</b><span>The Harbor Street Murder · ${S.chap}/4</span></button>
+  <button class="mode wide" data-go="cards" style="--g:linear-gradient(135deg,#2f8cff,#9b5cff)"><b>Cartas de evidencia</b><span>${disc}/25 descubiertas · ${due} por repasar hoy</span></button>
+ </section>
+ <p class="foot">Racha: ${S.streak} día(s) · Aplazamientos: ${S.cont}. Un aplazamiento salva tu racha si faltas un día; ganas uno cada 7 días seguidos. La racha cuenta desde los 5 minutos de práctica.</p>`;
+ V.onclick=e=>{const b=e.target.closest('[data-go]');if(b){tone('tap');if(b.dataset.tab){S.lesTab=b.dataset.tab;LS=null;GS=null}go(b.dataset.go)}};
+ updRing();
+}
+const updRing=()=>{const a=$('#rArc');if(!a)return;a.style.strokeDashoffset=314.16*(1-Math.min(S.day.sec/1800,1));$('#rMin').textContent=Math.floor(S.day.sec/60)};
+
+/* ---------- Legal Crush (match-3) ---------- */
+const N=7;
+const CC=['#ff4fa3','#2de2e6','#ffd23f','#7ed957','#9b5cff'];
+const CS_=[
+ c=>`<circle cx="20" cy="20" r="17" fill="${c}"/>`,
+ c=>`<rect x="3" y="3" width="34" height="34" rx="9" fill="${c}"/>`,
+ c=>`<path d="M20 2 38 20 20 38 2 20Z" fill="${c}"/>`,
+ c=>`<path d="M20 2 36 11v18L20 38 4 29V11Z" fill="${c}"/>`,
+ c=>`<path d="M20 2l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${c}"/>`
+];
+const candy=(t,s='')=>`<svg viewBox="0 0 40 40">${CS_[t](CC[t])}<ellipse cx="14" cy="11" rx="7" ry="4" fill="#fff" opacity=".55" transform="rotate(-25 14 11)"/>${s==='b'?'<circle cx="20" cy="20" r="8" fill="#fff" opacity=".9"/><circle cx="20" cy="20" r="4" fill="#ff4fa3"/>':''}</svg>`;
+let CR=null,uid=0;
+const crushLevel=n=>{const u=(n-1)%UNITS.length,off=Math.floor((n-1)/UNITS.length)%2?3:0,words=UNITS[u].w.slice(off,off+5),two=n>2,goals=shuffle([0,1,2,3,4]).slice(0,two?2:1).map(t=>({t,need:two?8+Math.min(n,12):12+n*2,got:0}));return {n,u,words,goals,moves:Math.max(16,22-Math.floor(n/3))}};
+function crush(){V.onclick=null;if(CR&&CR.alive&&!CR.over){CR.alive=true;drawCrush(true);return}
+ const L=crushLevel(S.crushLv);
+ V.innerHTML=`<section class="intro cr"><h1>Legal Crush</h1><p style="font-weight:800">Desliza un término para cambiarlo de lugar con el de al lado. Junta 3 o más iguales para limpiarlos. Cada vez que hagas match, vas a oír y leer el término.</p><p>Junta 4 = ficha que limpia una línea · Junta 5 = bomba que limpia ese color.</p></section>
+ <h2 style="margin:16px 0 8px">Nivel ${L.n} · ${UNITS[L.u].t}</h2><div class="cgrid" style="grid-template-columns:repeat(5,minmax(0,1fr));display:grid;gap:6px">${L.words.map((w,t)=>`<div class="cslot" style="cursor:default;min-height:auto"><svg viewBox="0 0 40 40" width="34" height="34">${CS_[t](CC[t])}</svg><small><b style="color:#fff">${w[0]}</b><br>${w[1]}</small></div>`).join('')}</div>
+ <button class="btn red big" id="crGo" style="margin-top:16px">¡Jugar nivel ${L.n}!</button>`;
+ $('#crGo').onclick=()=>{tone('whoosh');startCrush(L)}}
+const rndT=()=>Math.floor(Math.random()*5);
+const startCrush=L=>{const g=[];for(let r=0;r<N;r++){g.push([]);for(let c=0;c<N;c++){let t;do{t=rndT()}while((c>1&&g[r][c-1].t===t&&g[r][c-2].t===t)||(r>1&&g[r-1][c].t===t&&g[r-2][c].t===t));g[r].push({id:++uid,t,sp:'',from:-(N-r)-2})}}
+ CR={...L,grid:g,score:0,busy:false,sel:null,alive:true,over:false,els:{},said:0};
+ V.innerHTML=`<div class="cgoal" id="goals"></div><div class="cboard" id="cb"><div class="bg">${'<i></i>'.repeat(N*N)}</div></div><p class="hint" id="crHint">Desliza o toca dos términos vecinos para cambiarlos.</p><div class="row"><button class="btn" id="crQ">Salir</button><button class="btn vio" id="crSh">Revolver (−2 movimientos)</button></div>`;
+ drawGoals();drawCrush();bindCrush();
+ $('#crQ').onclick=()=>{CR.alive=false;CR=null;crush()};
+ $('#crSh').onclick=()=>{if(CR.busy||CR.moves<3)return;CR.moves-=2;reshuffle();tone('whoosh');drawGoals()}};
+const drawGoals=()=>{const G=$('#goals');if(!G)return;G.innerHTML=CR.goals.map(g=>`<div class="gbox ${g.got>=g.need?'done':''}"><svg class="gi" viewBox="0 0 40 40">${CS_[g.t](CC[g.t])}</svg><div><b>${Math.max(0,g.need-g.got)}</b><small>${CR.words[g.t][0]}</small></div></div>`).join('')+`<div class="moves"><b>${CR.moves}</b><small>movs</small></div>`};
+const drawCrush=rebuild=>{const B=$('#cb');if(!B)return;if(rebuild){B.querySelectorAll('.ct').forEach(e=>e.remove());CR.els={};drawGoals()}
+ const seen=new Set();
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=CR.grid[r][c];if(!x)continue;seen.add(x.id);let el=CR.els[x.id];
+  if(!el){el=document.createElement('div');el.className='ct';el.dataset.id=x.id;el.innerHTML=`<div class="cn">${candy(x.t,x.sp)}<b>${CR.words[x.t][0]}</b></div>`;const fr=x.from!==undefined?x.from:-1;el.style.transform=`translate(${c*100}%,${fr*100}%)`;B.appendChild(el);CR.els[x.id]=el;el.getBoundingClientRect();delete x.from}
+  if(el.dataset.sp!==x.sp){el.dataset.sp=x.sp;el.classList.remove('sp-h','sp-v','sp-b');if(x.sp)el.classList.add('sp-'+x.sp);el.querySelector('.cn').innerHTML=`${candy(x.t,x.sp)}<b>${CR.words[x.t][0]}</b>`}
+  el.dataset.r=r;el.dataset.c=c;el.classList.toggle('sel',!!CR.sel&&CR.sel.r===r&&CR.sel.c===c);el.style.transform=`translate(${c*100}%,${r*100}%)`}
+};
+const bindCrush=()=>{const B=$('#cb');let st=null;
+ B.onpointerdown=e=>{const el=e.target.closest('.ct');if(!el||CR.busy)return;st={r:+el.dataset.r,c:+el.dataset.c,x:e.clientX,y:e.clientY,done:false};try{B.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
+ B.onpointermove=e=>{if(!st||st.done)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)>18){st.done=true;const[r2,c2]=Math.abs(dx)>Math.abs(dy)?[st.r,st.c+Math.sign(dx)]:[st.r+Math.sign(dy),st.c];CR.sel=null;trySwap(st.r,st.c,r2,c2)}};
+ B.onpointerup=()=>{if(!st)return;const s=st;st=null;if(s.done)return;const p=CR.sel;if(p&&Math.abs(p.r-s.r)+Math.abs(p.c-s.c)===1){CR.sel=null;trySwap(p.r,p.c,s.r,s.c)}else{CR.sel=(p&&p.r===s.r&&p.c===s.c)?null:{r:s.r,c:s.c};tone('tap');drawCrush()}};
+ B.onpointercancel=()=>{st=null}};
+const inB=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
+const findRuns=g=>{const runs=[];for(let r=0;r<N;r++){let c=0;while(c<N){const t=g[r][c]&&g[r][c].t;let e=c+1;while(e<N&&g[r][e]&&g[r][e].t===t)e++;if(t!==undefined&&t!==null&&e-c>=3)runs.push({t,dir:'h',cells:Array.from({length:e-c},(_,k)=>[r,c+k])});c=e}}
+ for(let c=0;c<N;c++){let r=0;while(r<N){const t=g[r][c]&&g[r][c].t;let e=r+1;while(e<N&&g[e][c]&&g[e][c].t===t)e++;if(t!==undefined&&t!==null&&e-r>=3)runs.push({t,dir:'v',cells:Array.from({length:e-r},(_,k)=>[r+k,c])});r=e}}return runs};
+const trySwap=async(r1,c1,r2,c2)=>{if(!CR||CR.busy||CR.over||!inB(r2,c2))return;const g=CR.grid,a=g[r1][c1],b=g[r2][c2];if(!a||!b)return;CR.busy=true;
+ g[r1][c1]=b;g[r2][c2]=a;tone('swap');drawCrush();await sleep(200);
+ if(a.sp==='b'||b.sp==='b'){CR.moves--;const bomb=a.sp==='b'?a:b,other=bomb===a?b:a;const cl=new Set();cl.add(bomb.id);for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g[r][c]&&g[r][c].t===other.t)cl.add(g[r][c].id);tone('special');flash(`¡Bomba! ${CR.words[other.t][0]}`,CR.words[other.t][1]);await clearIds(cl,1);await cascade(2);return finishMove()}
+ if(!findRuns(g).length){g[r1][c1]=a;g[r2][c2]=b;tone('bad');drawCrush();await sleep(220);CR.busy=false;return}
+ CR.moves--;CR.swapAt=[[r1,c1],[r2,c2]];drawGoals();await cascade(1);finishMove()};
+const flash=(en,es)=>{const B=$('#cb');if(!B)return;B.querySelectorAll('.floatw').forEach(x=>x.remove());const d=document.createElement('div');d.className='floatw';d.innerHTML=`${en}<small>${es}</small>`;B.appendChild(d);setTimeout(()=>d.remove(),1300)};
+const sparks=(r,c,col)=>{const B=$('#cb');if(!B)return;const W=B.clientWidth/N;for(let i=0;i<4;i++){const s=document.createElement('i');s.className='spark';s.style.background=col;s.style.left=(c*W+W/2)+'px';s.style.top=(r*W+W/2)+'px';const a=Math.random()*6.28,d=30+Math.random()*40;s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');B.appendChild(s);setTimeout(()=>s.remove(),650)}};
+const clearIds=async(ids,combo)=>{const g=CR.grid;let changed=true;
+ while(changed){changed=false;for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=g[r][c];if(!x||!ids.has(x.id)||!x.sp||x.fired)continue;x.fired=1;changed=true;tone('special');if(x.sp==='h')for(let k=0;k<N;k++)g[r][k]&&ids.add(g[r][k].id);if(x.sp==='v')for(let k=0;k<N;k++)g[k][c]&&ids.add(g[k][c].id);if(x.sp==='b')for(let a=0;a<N;a++)for(let b=0;b<N;b++)g[a][b]&&g[a][b].t===x.t&&ids.add(g[a][b].id)}}
+ let n=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=g[r][c];if(x&&ids.has(x.id)){const gl=CR.goals.find(q=>q.t===x.t);if(gl)gl.got++;n++;sparks(r,c,CC[x.t]);const el=CR.els[x.id];if(el){el.classList.add('boom');setTimeout(()=>el.remove(),270)}delete CR.els[x.id];g[r][c]=null}}
+ CR.score+=n*10*combo;drawGoals();await sleep(270)};
+const cascade=async combo=>{const g=CR.grid;
+ while(CR&&CR.alive){const runs=findRuns(g);
+  if(runs.length){const ids=new Set(),keep=new Map();
+   runs.forEach(rn=>{rn.cells.forEach(([r,c])=>ids.add(g[r][c].id));if(rn.cells.length>=4){let at=rn.cells[Math.floor(rn.cells.length/2)];if(CR.swapAt){const s=CR.swapAt.find(([r,c])=>rn.cells.some(([a,b])=>a===r&&b===c));if(s)at=s}const x=g[at[0]][at[1]];keep.set(x.id,{r:at[0],c:at[1],t:rn.t,sp:rn.cells.length>=5?'b':(rn.dir==='h'?'v':'h')})}});
+   const rn=runs[0];if(combo===1||Date.now()-CR.said>1600){CR.said=Date.now();say(CR.words[rn.t][0]);flash(CR.words[rn.t][0],CR.words[rn.t][1])}
+   tone('pop',combo);if(combo>1){const B=$('#cb'),d=document.createElement('div');d.className='combo';d.textContent=combo>3?`¡Combo ×${combo}! Objection sustained!`:`Combo ×${combo}`;B&&B.appendChild(d);setTimeout(()=>d.remove(),1000)}
+   keep.forEach((v,id)=>ids.delete(id));
+   await clearIds(ids,combo);
+   keep.forEach(v=>{if(g[v.r][v.c]){g[v.r][v.c].sp=v.sp}else{g[v.r][v.c]={id:++uid,t:v.t,sp:v.sp}}if(v.sp)tone('special')});
+   CR.swapAt=null;
+  }
+  let fell=false;
+  for(let c=0;c<N;c++){let w=N-1;for(let r=N-1;r>=0;r--){if(g[r][c]){if(w!==r){g[w][c]=g[r][c];g[r][c]=null;fell=true}w--}}let k=0;for(let r=w;r>=0;r--){g[r][c]={id:++uid,t:rndT(),sp:'',from:-1-k};k++;fell=true}}
+  drawCrush();if(!runs.length&&!fell)break;await sleep(290);if(!runs.length&&!findRuns(g).length)break;if(runs.length)combo++}};
+const hasMove=()=>{const g=CR.grid;for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(g[r][c].sp==='b')return true;for(const[dr,dc]of[[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(!inB(r2,c2))continue;[g[r][c],g[r2][c2]]=[g[r2][c2],g[r][c]];const ok=findRuns(g).length>0;[g[r][c],g[r2][c2]]=[g[r2][c2],g[r][c]];if(ok)return true}}return false};
+const reshuffle=()=>{let tries=0;do{const flat=CR.grid.flat();shuffle(flat);for(let r=0;r<N;r++)for(let c=0;c<N;c++)CR.grid[r][c]=flat[r*N+c];tries++}while((findRuns(CR.grid).length||!hasMove())&&tries<60);drawCrush()};
+const finishMove=async()=>{if(!CR||!CR.alive)return;drawGoals();
+ if(CR.goals.every(g=>g.got>=g.need)){CR.over=true;await sleep(350);return crushWin()}
+ if(CR.moves<=0){CR.over=true;await sleep(300);return crushLose()}
+ if(!hasMove()){toast('Sin jugadas posibles: revolviendo');tone('whoosh');reshuffle()}
+ CR.busy=false};
+const STAR=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="${on?'#ffd23f':'rgba(255,255,255,.15)'}" stroke="${on?'#c48a00':'none'}" stroke-width="1"/></svg>`;
+const crushWin=()=>{const L=CR,stars=L.moves>=8?3:L.moves>=4?2:1;tone('win');confetti(90);
+ const qs=shuffle(L.words.map((w,t)=>({w,t}))).slice(0,3);let qi=0,right=0;
+ const ask=()=>{if(qi>=3){const xp=80+stars*20+right*15;addXP(xp);S.coins+=stars*10;S.crushStars[L.n]=Math.max(S.crushStars[L.n]||0,stars);if(S.crushLv===L.n)S.crushLv++;S.day.crush++;checkTask('crush');save();tone('coin');
+   V.innerHTML=`<section class="intro cr" style="text-align:center"><h1>¡Nivel ${L.n} superado!</h1><div class="stars">${[1,2,3].map(i=>STAR(i<=stars)).join('')}</div><p style="font-weight:900;font-size:18px">+${xp} XP · +${stars*10} monedas · vocabulario ${right}/3</p><div class="row"><button class="btn gold" id="nx">Siguiente nivel</button><button class="btn" id="bk" style="background:rgba(255,255,255,.2);color:#fff">Al docket</button></div></section>`;
+   $('#nx').onclick=()=>{CR=null;crush()};$('#bk').onclick=()=>{CR=null;go('home')};return}
+  const q=qs[qi],opts=shuffle(L.words.map(w=>w[0]));
+  V.innerHTML=`<section class="intro cr" style="text-align:center"><div class="stars">${[1,2,3].map(i=>STAR(i<=stars)).join('')}</div><h2>Bonus de vocabulario ${qi+1}/3</h2><p style="font-weight:800">¿Cómo se dice en inglés…?</p><div class="prompt" style="margin:8px 0">${q.w[1]}</div></section>${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}`;
+  V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(V.dataset.lock)return;V.dataset.lock=1;const ok=b.dataset.o===q.w[0];if(ok){right++;tone('good')}else tone('bad');say(q.w[0]);V.querySelectorAll('.opt').forEach(x=>{if(x.dataset.o===q.w[0])x.classList.add('y');else if(x===b)x.classList.add('n')});setTimeout(()=>{delete V.dataset.lock;qi++;ask()},1100)})};
+ ask()};
+const crushLose=()=>{tone('bad');V.innerHTML=`<section class="intro" style="text-align:center">${person('marco',90)}<h1 style="margin:10px 0">Sin movimientos</h1><p>Te faltó poquito. ${CR.goals.map(g=>`${CR.words[g.t][0]}: ${Math.max(0,g.need-g.got)}`).join(' · ')}</p><p class="mut">Marco dice: nadie gana un juicio a la primera.</p><div class="row"><button class="btn red" id="ag">Reintentar</button><button class="btn" id="bk">Al docket</button></div></section>`;$('#ag').onclick=()=>{const L=crushLevel(CR.n);startCrush(L)};$('#bk').onclick=()=>{CR=null;go('home')}};
+
+/* ---------- merge ---------- */
+const tileHtml=(it,cls='')=>{const C=CH[it.c],x=IT[it.c][it.l-1];return `<div class="tile l${it.l} ${cls}" style="--c:${C.c}"><span class="pips">${'<i></i>'.repeat(it.l)}</span><svg viewBox="0 0 24 24">${C.ic}</svg><b class="${x.sh.length>9?'xs':x.sh.length>7?'sm':''}">${x.sh}</b></div>`};
+const seed=()=>{shuffle([...Array(42).keys()]).slice(0,8).forEach(i=>S.board[i]={c:pick(KEYS),l:1})};
+const newOrder=()=>{const w=pick(WHO),n=Math.random()<.5?1:2,maxL=[3,4,4,5,5][rankIdx(S.xp)],req=[];for(let i=0;i<n;i++)req.push({c:pick(KEYS),l:2+Math.floor(Math.random()*(maxL-1))});return {w:w.k,line:pick(w.lines),req,coins:req.reduce((s,r)=>s+r.l*r.l*4,0),xp:req.reduce((s,r)=>s+r.l*25,0)}};
+const fillOrders=()=>{while(S.orders.length<3)S.orders.push(newOrder())};
+const count=(c,l)=>S.board.filter(x=>x&&x.c===c&&x.l===l).length;
+const canDeliver=o=>{const need={};o.req.forEach(r=>{const k=r.c+r.l;need[k]=(need[k]||0)+1});return Object.entries(need).every(([k,n])=>count(k.slice(0,3),+k.slice(3))>=n)};
+let drag=null;
+function merge(){
+ V.onclick=null;
+ V.innerHTML=`<div class="orders" id="orders"></div><div class="board" id="board"></div>
+ <div class="mbar"><button class="btn red big" id="spawn">Abrir caja de evidencia</button><div class="en">${BOLT}<span id="enTxt"></span></div></div>
+ <div id="buy"></div>
+ <p class="hint">Arrastra una ficha sobre otra igual para combinarlas y subir de nivel. Toca una ficha para ver qué significa.</p>`;
+ renderOrders();renderBoard();updEnergy();
+ $('#spawn').onclick=spawn;
+ const B=$('#board');
+ B.onpointerdown=e=>{const t=e.target.closest('.tile');if(!t)return;drag={i:+t.parentNode.dataset.i,x:e.clientX,y:e.clientY,moved:false,el:t,gh:null};try{B.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
+ B.onpointermove=e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);drag.gh=g;drag.el.style.opacity=.25}if(drag.gh){drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px'}};
+ B.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;if(d.gh)d.gh.remove();d.el.style.opacity='';if(!d.moved){const it=S.board[d.i];if(it)showCard(it.c,it.l,false);return}const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.cell');if(!c){renderBoard();return}drop(d.i,+c.dataset.i)};
+ B.onpointercancel=()=>{if(drag){if(drag.gh)drag.gh.remove();drag.el.style.opacity='';drag=null}};
+}
+const renderBoard=p=>{const B=$('#board');if(B)B.innerHTML=S.board.map((it,i)=>`<div class="cell" data-i="${i}">${it?tileHtml(it,i===p?'pop':''):''}</div>`).join('')};
+const renderOrders=()=>{const O=$('#orders');if(!O)return;fillOrders();O.innerHTML=S.orders.map((o,i)=>{const ok=canDeliver(o);return `<article class="ord">${person(o.w,52)}<div class="who">${PEOPLE[o.w].n}</div><q>${o.line}</q><div class="need">${o.req.map(r=>`<div class="mini">${tileHtml(r)}${count(r.c,r.l)?'<span class="ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10300a" stroke-width="4"><path d="m4 12 5 5 11-11"/></svg></span>':''}</div>`).join('')}<div class="rw">+${o.xp} XP<br>+${o.coins} monedas</div></div><button class="btn ${ok?'lime':''}" data-d="${i}" ${ok?'':'disabled'}>${ok?'¡Entregar!':'Te faltan piezas'}</button></article>`}).join('');O.onclick=e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled)deliver(+b.dataset.d)}};
+const updEnergy=()=>{const t=$('#enTxt');if(!t)return;t.textContent=`${S.energy}/${MAXE}`;const b=$('#buy');if(b)b.innerHTML=S.energy<5?`<button class="btn gold big" id="buyB" style="margin-top:8px" ${S.coins<40?'disabled':''}>Comprar 10 de energía · 40 monedas</button>`:'';const bb=$('#buyB');if(bb)bb.onclick=()=>{if(S.coins>=40){S.coins-=40;S.energy+=10;tone('coin');updHdr();updEnergy();save()}}};
+const spawn=()=>{if(S.energy<1){tone('bad');toast('Sin energía: se recarga 1 cada 30 s. Mientras, juega Legal Crush',3200);return}const empty=S.board.map((x,i)=>x?-1:i).filter(i=>i>=0);if(!empty.length){tone('bad');toast('Tablero lleno: combina fichas o entrega pedidos');return}const want=S.orders.flatMap(o=>o.req.map(r=>r.c)),c=Math.random()<.6&&want.length?pick(want):pick(KEYS),l=Math.random()<.12?2:1,i=pick(empty);S.board[i]={c,l};S.energy--;tone('whoosh');renderBoard(i);updEnergy();renderOrders();discover(c,l);save()};
+const drop=(i,j)=>{const a=S.board[i],b=S.board[j];if(i===j||!a){renderBoard();return}
+ if(!b){S.board[j]=a;S.board[i]=null;tone('tap')}
+ else if(b.c===a.c&&b.l===a.l&&a.l<5){S.board[j]={c:a.c,l:a.l+1};S.board[i]=null;tone('merge');addXP(a.l*3);renderBoard(j);renderOrders();discover(a.c,a.l+1);save();return}
+ else if(b.c===a.c&&b.l===a.l){toast('Ya está en nivel máximo: entrégalo a un cliente')}
+ else{S.board[j]=a;S.board[i]=b;tone('tap')}
+ renderBoard();renderOrders();save()};
+const discover=(c,l)=>{const k=c+l;if(S.cards[k])return;S.cards[k]={box:0,due:today()};save();showCard(c,l,true)};
+const showCard=(c,l,isNew)=>{const x=IT[c][l-1],C=CH[c];modal(`<div class="cardx" style="--c:${C.c}"><div class="top"><div class="mini">${tileHtml({c,l})}</div><div><small>${isNew?'¡Nueva carta! · ':''}${C.n} · nivel ${l}</small><h2>${x.en}</h2></div></div><div class="body"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="es">${x.es}</span><button class="speak" id="spk" aria-label="Escuchar">${SPK}</button></div><p>${x.def}</p><p class="ex">${x.ex}</p></div></div><button class="btn teal big" id="mOk" style="margin-top:14px">${isNew?'¡Anotado!':'Cerrar'}</button>`);$('#spk').onclick=()=>say(`${x.en}. ${x.ex}`);$('#mOk').onclick=closeM;if(isNew){tone('level');confetti(24);say(x.en)}};
+const deliver=i=>{const o=S.orders[i],r=pick(o.req),x=IT[r.c][r.l-1],opts=shuffle([x.es,...shuffle(ALL.filter(a=>a.es!==x.es)).slice(0,3).map(a=>a.es)]);
+ const sh=modal(`<div class="row" style="flex-wrap:nowrap">${person(o.w,60)}<div><b>${PEOPLE[o.w].n}</b><p class="mut" style="margin:2px 0">Antes de firmar, una pregunta:</p></div></div><h2 style="margin:14px 0 4px">What does “${x.en}” mean?</h2><div id="qo">${opts.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}</div>`,false);
+ sh.querySelector('#qo').onclick=e=>{const b=e.target.closest('.opt');if(!b||sh.dataset.done)return;sh.dataset.done=1;const right=opts[+b.dataset.k]===x.es;b.classList.add(right?'y':'n');sh.querySelectorAll('.opt').forEach(q=>{if(q.textContent===x.es)q.classList.add('y')});
+  const mult=right?1:.5;o.req.forEach(q=>{const k=S.board.findIndex(t=>t&&t.c===q.c&&t.l===q.l);if(k>=0)S.board[k]=null});
+  if(!right)S.cards[r.c+r.l]={box:0,due:today()};
+  S.coins+=Math.round(o.coins*mult);addXP(Math.round(o.xp*mult));S.orders.splice(i,1);fillOrders();S.day.deliv++;if(right){tone('coin');confetti()}else tone('bad');
+  sh.insertAdjacentHTML('beforeend',`<div class="fb ${right?'y':'n'}"><b class="t">${right?'Case closed. ¡Pago completo!':'Casi… pago a la mitad.'}</b>${x.en} = ${x.es}. ${right?'':'Esta carta volverá en tu repaso.'}</div><button class="btn teal big" id="mOk">Siguiente cliente</button>`);
+  $('#mOk').onclick=()=>{closeM();renderBoard();renderOrders();updHdr()};checkTask('deliv');save()}};
+
+/* ---------- clauses ---------- */
+let CLs=null;
+const CHIPC=['#ff4fa3','#2de2e6','#ffd23f','#7ed957','#9b5cff','#ff8a3d'];
+const newCl=()=>{CLs={q:[0,1,2].map(k=>(S.clIdx+k)%CL.length),i:0,hint:false};S.clIdx=(S.clIdx+3)%CL.length;setupCl();save()};
+const setupCl=()=>{const c=CL[CLs.q[CLs.i]];let pool=shuffle(c.p.map((t,k)=>({t,k})));if(pool.every((x,k)=>x.k===k))pool.reverse();CLs.pool=pool;CLs.picked=[];CLs.state='play';CLs.hint=false};
+function clauses(){V.onclick=null;if(!CLs)newCl();renderCl()}
+const renderCl=()=>{if(CLs.i>=3){V.innerHTML=`<section class="intro" style="text-align:center">${person('vance',90)}<h2 style="margin-top:10px">Ronda completa</h2><p>Armaste 3 cláusulas. Ms. Vance ya las revisó: aprobadas.</p><div class="row"><button class="btn teal" id="again">Otra ronda</button><button class="btn" id="back">Al docket</button></div></section>`;$('#again').onclick=()=>{newCl();renderCl()};$('#back').onclick=()=>go('home');return}
+ const c=CL[CLs.q[CLs.i]],st=CLs.state,full=c.p.join(' ');
+ V.innerHTML=`<div class="score"><span>Cláusula ${CLs.i+1} de 3</span><span class="tag">${c.lv}</span></div><h2>Arma la cláusula</h2><p class="mut">Toca los pedazos en orden. Toca uno de arriba para regresarlo.</p>
+ <div class="slot ${st==='ok'?'ok':''}" id="slot">${CLs.picked.map((x,n)=>`<button class="chip ${st==='bad'?(x.k===n?'good':'bad'):st==='ok'?'good':''}" style="--cc:${CHIPC[x.k%6]}" data-s="${n}">${x.t}</button>`).join('')}</div>
+ <div class="pool" id="pool">${CLs.pool.map((x,n)=>`<button class="chip" style="--cc:${CHIPC[x.k%6]}" data-p="${n}">${x.t}</button>`).join('')}</div>
+ ${st==='ok'?`<div class="fb y"><b class="t">¡Cláusula válida! +40 XP</b><p>${c.es}</p><p><b>Clave:</b> ${c.n}</p></div><div class="row"><button class="btn" id="spk">${SPK} Escuchar</button><button class="btn lime" id="nx">Siguiente</button></div>`
+ :st==='bad'?`<div class="fb n"><b class="t">El orden no es correcto</b>Las piezas en rojo están fuera de lugar.</div><button class="btn red big" id="retry">Intentar de nuevo</button>`
+ :`<button class="btn" id="hint" style="margin-top:14px">${CLs.hint?c.es:'Ver pista en español'}</button>`}`;
+ $('#pool').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||st!=='play')return;tone('pop',CLs.picked.length+1);CLs.picked.push(CLs.pool.splice(+b.dataset.p,1)[0]);if(!CLs.pool.length){if(CLs.picked.every((x,n)=>x.k===n)){CLs.state='ok';addXP(40);S.day.cl++;checkTask('cl');tone('win');confetti(40);say(full)}else{CLs.state='bad';tone('bad')}}renderCl()};
+ $('#slot').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||st!=='play')return;tone('tap');CLs.pool.push(CLs.picked.splice(+b.dataset.s,1)[0]);renderCl()};
+ if(st==='ok'){$('#spk').onclick=()=>say(full);$('#nx').onclick=()=>{CLs.i++;if(CLs.i<3)setupCl();renderCl()}}
+ else if(st==='bad')$('#retry').onclick=()=>{CLs.pool=shuffle(CLs.picked.concat(CLs.pool));CLs.picked=[];CLs.state='play';renderCl()};
+ else $('#hint').onclick=()=>{CLs.hint=!CLs.hint;renderCl()}};
+
+/* ---------- case ---------- */
+let CS=null;
+const plain=s=>s.replace(/\{([^|}]+)\|[^}]+\}/g,'$1');
+const unlockXP=n=>n*1500;
+function caseV(){
+ V.onclick=e=>{const g=e.target.closest('.g');if(g){tone('tap');toast(`${g.textContent} = ${g.dataset.es}`,2800)}};
+ if(!CS){V.innerHTML=`<section class="intro" style="background:linear-gradient(150deg,#5426b0,#9b5cff);border:0"><div class="row" style="flex-wrap:nowrap">${person('rivera',72)}<div><span class="tag">Caso 001</span><h1 style="margin-top:6px">The Harbor Street Murder</h1></div></div><p>Un corredor de yates aparece muerto en la marina. Lee cada capítulo, toca las palabras subrayadas para traducirlas y responde las preguntas de la detective Rivera.</p></section>
+  ${CASE.map((ch,n)=>{const done=S.chap>n,open=S.chap>=n&&S.xp>=unlockXP(n);return `<button class="chap" data-c="${n}" ${open?'':'disabled'}><span class="n">${n+1}</span><span><b>${ch.t}</b><small>${done?'Completado · se puede releer':open?'Disponible · +150 XP':S.chap<n?'Termina el capítulo anterior':`Se desbloquea con ${unlockXP(n).toLocaleString('es-MX')} XP`}</small></span><span style="color:var(--lime);font-weight:900">${done?'✓':''}</span></button>`}).join('')}
+  ${S.chap>=4?'<p class="foot">Caso 002 en preparación. Mientras, relee los capítulos en voz alta.</p>':''}`;
+  V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{tone('whoosh');CS={n:+b.dataset.c,step:'read',qi:0,right:0,ord:null,ans:null};caseV()});return}
+ const ch=CASE[CS.n];
+ if(CS.step==='read'){V.innerHTML=`<button class="btn" id="bk">← Capítulos</button><article class="dossier"><span class="tag">Capítulo ${CS.n+1}</span><h2>${ch.t}</h2>${ch.x.split('\n\n').map(p=>`<p>${p.replace(/\{([^|}]+)\|([^}]+)\}/g,'<button class="g" data-es="$2">$1</button>')}</p>`).join('')}</article><div class="row"><button class="btn teal" id="spk">${SPK} Escuchar</button><button class="btn red" id="qs">Responder preguntas</button></div>`;
+  $('#spk').onclick=()=>say(plain(ch.x));$('#qs').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}CS.step='q';CS.qi=0;CS.right=0;CS.ans=null;CS.ord=shuffle([0,1,2]);caseV()};$('#bk').onclick=()=>{CS=null;caseV()};return}
+ if(CS.step==='q'){const q=ch.q[CS.qi];
+  V.innerHTML=`<div class="score"><span>Pregunta ${CS.qi+1} de 3</span><span>${ch.t}</span></div><div class="row" style="flex-wrap:nowrap;margin:10px 0">${person('rivera',56)}<h2>${q[0]}</h2></div>${CS.ord.map(k=>`<button class="opt ${CS.ans!==null?(k===q[2]?'y':k===CS.ans?'n':''):''}" data-k="${k}">${q[1][k]}</button>`).join('')}${CS.ans!==null?`<button class="btn gold big" id="nx" style="margin-top:14px">${CS.qi<2?'Siguiente':'Cerrar capítulo'}</button>`:''}`;
+  V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(CS.ans!==null)return;CS.ans=+b.dataset.k;if(CS.ans===q[2]){CS.right++;tone('good')}else tone('bad');caseV()});
+  if(CS.ans!==null)$('#nx').onclick=()=>{CS.qi++;CS.ans=null;CS.ord=shuffle([0,1,2]);if(CS.qi>=3)CS.step='end';caseV()};return}
+ const pass=CS.right>=2,first=pass&&S.chap===CS.n;
+ if(first){S.chap++;addXP(150);S.day.rev=Math.max(S.day.rev,8);checkTask('rev');confetti(70);tone('win')}
+ V.innerHTML=`<section class="intro" style="text-align:center">${person(pass?'vance':'rivera',84)}<h1 style="margin:10px 0">${CS.right}/3</h1><p>${pass?(first?'Capítulo cerrado · +150 XP.':'Buen repaso.'):'La detective Rivera dice: vuelve a leerlo. Necesitas 2 de 3.'}</p>${S.chap>=4&&first?'<h2 style="color:var(--sun)">Case closed. Hale fue condenado.</h2>':''}<div class="row"><button class="btn ${pass?'teal':'red'}" id="nx">${pass?'Volver a los capítulos':'Releer'}</button></div></section>`;
+ $('#nx').onclick=()=>{if(pass)CS=null;else CS.step='read';caseV()}}
+
+/* ---------- cards ---------- */
+let RV=null;
+function cards(){V.onclick=null;if(RV){renderRv();return}
+ const disc=Object.keys(S.cards),due=disc.filter(k=>S.cards[k].due<=today());
+ V.innerHTML=`<h1>Cartas de evidencia</h1><p class="mut">${disc.length}/25 descubiertas. Se descubren combinando fichas en Evidencia. Las que repases bien tardan más en volver; las que falles vuelven pronto.</p>
+ <button class="btn teal big" id="rv" ${due.length||disc.length>=4?'':'disabled'}>${due.length?`Repasar ${Math.min(due.length,10)} carta(s)`:disc.length>=4?'Práctica libre':'Descubre 4 cartas para repasar'}</button>
+ <div class="cgrid" style="margin-top:16px">${KEYS.map(c=>`<div><h3 style="color:${CH[c].c};margin-bottom:6px">${CH[c].n}</h3><div class="crow">${IT[c].map((x,i)=>S.cards[c+(i+1)]?`<button class="cslot" data-c="${c}" data-l="${i+1}"><div class="mini">${tileHtml({c,l:i+1})}</div><small><b style="color:#fff">${x.en}</b><br>${x.es}</small></button>`:'<div class="cslot lock">?</div>').join('')}</div></div>`).join('')}</div>`;
+ V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>showCard(b.dataset.c,+b.dataset.l,false));
+ $('#rv').onclick=()=>{const q=(due.length?shuffle(due):shuffle(disc.slice())).slice(0,due.length?10:8);RV={q,i:0,right:0,ans:null,opts:null};renderRv()}}
+const renderRv=()=>{if(RV.i>=RV.q.length){tone('win');confetti();V.innerHTML=`<section class="intro" style="text-align:center"><h2>Repaso terminado</h2><h1 style="margin:10px 0;color:var(--sun)">${RV.right}/${RV.q.length}</h1><button class="btn teal big" id="bk">Ver mis cartas</button></section>`;$('#bk').onclick=()=>{RV=null;cards()};return}
+ const k=RV.q[RV.i],c=k.slice(0,3),l=+k.slice(3),x=IT[c][l-1];if(!RV.opts)RV.opts=shuffle([x.es,...shuffle(ALL.filter(a=>a.es!==x.es)).slice(0,3).map(a=>a.es)]);
+ V.innerHTML=`<div class="score"><span>Carta ${RV.i+1} de ${RV.q.length}</span><span>${RV.right} correctas</span></div><div class="cardx" style="--c:${CH[c].c}"><div class="top"><div class="mini">${tileHtml({c,l})}</div><div><small>${CH[c].n}</small><h2>${x.en}</h2></div><button class="speak" id="spk" style="margin-left:auto;color:#fff" aria-label="Escuchar">${SPK}</button></div></div>
+ ${RV.opts.map((t,n)=>`<button class="opt ${RV.ans!==null?(t===x.es?'y':n===RV.ans?'n':''):''}" data-n="${n}">${t}</button>`).join('')}${RV.ans!==null?`<p class="ex mut" style="margin-top:12px">${x.ex}</p><button class="btn gold big" id="nx">Siguiente</button>`:''}`;
+ $('#spk').onclick=()=>say(x.en);
+ V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(RV.ans!==null)return;RV.ans=+b.dataset.n;const ok=RV.opts[RV.ans]===x.es,cd=S.cards[k];if(ok){RV.right++;cd.box=Math.min(cd.box+1,5);cd.due=addDays(today(),[1,1,2,4,7,14][cd.box]);addXP(10);tone('good')}else{cd.box=0;cd.due=today();tone('bad')}S.day.rev++;checkTask('rev');say(x.en);renderRv()});
+ if(RV.ans!==null)$('#nx').onclick=()=>{RV.i++;RV.ans=null;RV.opts=null;renderRv()}};
+
+
+/* ---------- pronunciation (speech recognition) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MIC='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const listenOnce=()=>new Promise((res,rej)=>{let done=false;const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=4;r.onresult=e=>{done=true;res([...e.results[0]].map(a=>({t:a.transcript,c:a.confidence})))};r.onerror=e=>{done=true;rej(e.error)};r.onend=()=>{if(!done)rej('no-speech')};try{r.start()}catch(e){rej('not-allowed')}});
+const wordsOf=s=>s.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/'/g,'').split(/\s+/).filter(Boolean);
+const scoreSpeech=(target,alts)=>{const tw=wordsOf(target);let best=null;
+ alts.forEach(a=>{const hw=wordsOf(a.t),n=tw.length,m=hw.length,D=Array.from({length:n+1},()=>Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=tw[i]===hw[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);const ok=Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(tw[i]===hw[j]){ok[i]=true;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}
+  const hit=ok.filter(Boolean).length,extra=Math.max(0,m-hit);let pct=Math.round(hit/Math.max(n,1)*100-extra*4);if(pct===100&&a.c&&a.c<.5)pct=88;pct=Math.max(0,Math.min(100,pct));if(!best||pct>best.pct)best={pct,ok,heard:a.t}});
+ return best};
+const gradeTxt=p=>p>=90?'¡Excelente pronunciación!':p>=70?'¡Muy bien! Casi perfecto.':p>=40?'Vas bien: repite las palabras en rojo.':'Intenta otra vez, más despacio y claro.';
+const speakFoot=(L,target)=>{
+ if(!SR||L.recErr)return `<p class="mut" style="text-align:center">${L.recErr?'El micrófono no está disponible aquí (en la app instalada sí funciona). ':''}Dilo en voz alta, igual que la voz, y califícate tú.</p><div class="row"><button class="btn" id="rAg">Otra vez</button><button class="btn lime" id="rOk">¡Lo dije bien!</button></div>`;
+ if(L.rec){const r=L.rec,tw=target.split(/\s+/),col=r.pct>=90?'#7ed957':r.pct>=70?'#2de2e6':r.pct>=40?'#ffd23f':'#ff4f7b';
+  return `<div class="recbox"><div class="recsc" style="--rc:${col}"><b>${r.pct}%</b><span>${gradeTxt(r.pct)}</span></div><p class="rw">${tw.map((w,k)=>`<span class="${r.ok[k]?'wok':'wbad'}">${w}</span>`).join(' ')}</p><p class="mut" style="margin:0">Escuché: “${r.heard.replace(/</g,'&lt;')}”</p></div><div class="row"><button class="btn" id="recAg">${MIC} Otra vez</button><button class="btn ${r.pct>=70?'lime':'gold'}" id="recOk">Continuar</button></div>`}
+ return `<button class="btn red big mic" id="rec">${MIC} Toca y pronúncialo</button><p class="mut" style="text-align:center;font-size:14px">Te escucho y te califico. Primero oye la voz y luego dilo igual.</p>`};
+const bindSpeak=(L,target,rerender,answer)=>{
+ const rAg=$('#rAg');if(rAg)rAg.onclick=()=>say(target,'en-US',.7);const rOk=$('#rOk');if(rOk)rOk.onclick=()=>answer(true,'');
+ const rec=$('#rec');if(rec)rec.onclick=async()=>{try{speechSynthesis.cancel()}catch(_){}rec.disabled=true;rec.classList.add('on');rec.innerHTML=`${MIC} Escuchando… habla ahora`;tone('tap');
+  try{const alts=await listenOnce();L.rec=scoreSpeech(target,alts);tone(L.rec.pct>=90?'win':L.rec.pct>=70?'good':'bad');if(L.rec.pct>=90)confetti(30)}
+  catch(err){if(['not-allowed','service-not-allowed','audio-capture','network'].includes(err)){L.recErr=1;toast(err==='network'?'El reconocimiento de voz necesita internet.':'No pude usar el micrófono. Revisa el permiso del navegador.',3500)}else toast('No te escuché. Intenta de nuevo, más cerca del teléfono.')}
+  rerender()};
+ const ra=$('#recAg');if(ra)ra.onclick=()=>{L.rec=null;rerender();setTimeout(()=>{const b=$('#rec');if(b)b.click()},50)};
+ const ro=$('#recOk');if(ro)ro.onclick=()=>{const ok=L.rec.pct>=70;L.rec=null;answer(ok,'',true)}};
+
+/* ---------- lessons (Duolingo-style) ---------- */
+const TYPES=['listenEn','hearEs','readEs','readEn','dict','repeat'];
+const norm=s=>s.toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+let LS=null;
+function lessons(){V.onclick=null;if(LS){renderLs();return}if(GS){renderGs();return}
+ const cu=curUnit(),tab=S.lesTab||'legal';
+ const seg=`<h1>Lecciones</h1><div class="seg"><button data-t="legal" class="${tab==='legal'?'on':''}">Inglés jurídico</button><button data-t="gen" class="${tab==='gen'?'on':''}">Inglés general</button></div>`;
+ if(tab==='gen'){V.innerHTML=seg+genPath();bindSeg();V.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>genTip(+b.dataset.tip));V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{tone('whoosh');const u=+b.dataset.g;if(!(S.gen[u]||0))genTip(u,()=>startGen(u));else startGen(u)});return}
+ V.innerHTML=seg+`<p class="mut">Cada unidad tiene 3 lecciones de 10 ejercicios. Tienes 5 vidas por lección; los errores regresan al final para que los vuelvas a intentar.</p>
+ <div class="path">${UNITS.map((u,i)=>{const d=S.les[i]||0,open=i<=cu;return `<div class="unit ${open?'':'lockU'} ${i===cu?'cur':''}"><div class="uh"><span class="un" style="--uc:${u.c}">${i+1}</span><div><b style="font-family:Fredoka;font-size:19px">${u.t}</b><small>${u.w.slice(0,4).map(w=>w[0]).join(' · ')}…</small></div></div><div class="dots">${[0,1,2].map(k=>`<i class="${k<d?'on':''}"></i>`).join('')}</div>${open?`<button class="btn ${i===cu&&d<3?'lime':''}" data-u="${i}">${d>=3?'Practicar otra vez':`Lección ${d+1}`}</button>`:'<small class="mut">Termina la unidad anterior</small>'}</div>`}).join('')}</div>`;
+ V.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{tone('whoosh');startLesson(+b.dataset.u)});bindSeg()}
+const bindSeg=()=>V.querySelectorAll('.seg [data-t]').forEach(b=>b.onclick=()=>{tone('tap');S.lesTab=b.dataset.t;save();lessons()});
+const startLesson=u=>{const W=UNITS[u].w,list=[];let ty=[];
+ for(let n=0;n<9;n++){if(!ty.length)ty=shuffle(TYPES.slice());const t=ty.pop(),w=pick(W);const pool=t==='readEn'?W.map(x=>x[1]):W.map(x=>x[0]),ans=t==='readEn'?w[1]:w[0];list.push({t,w,opts:shuffle([ans,...shuffle(pool.filter(p=>p!==ans)).slice(0,3)])})}
+ list.splice(5,0,{t:'match',pairs:shuffle(W.slice()).slice(0,4)});
+ LS={u,list,i:0,hearts:5,right:0,ans:null,retry:new Set(),m:null,streak:0};renderLs()};
+const LT={listenEn:'Escucha y elige la palabra',hearEs:'Escúchala en español y elige el término en inglés',readEs:'¿Cómo se dice en inglés?',readEn:'¿Qué significa?',dict:'Escribe lo que oyes',repeat:'Escucha y repítelo en voz alta dos veces',match:'Une las parejas'};
+const playEx=e=>{if(e.t==='hearEs')say(e.w[1],'es-MX',.95);else if(e.t!=='readEs'&&e.t!=='match')say(e.w[0])};
+const renderLs=()=>{const L=LS;if(L.i>=L.list.length||L.hearts<=0){endLesson();return}
+ const e=L.list[L.i],a=L.ans,pct=Math.min(L.i/L.list.length*100,100);
+ let body='';
+ if(e.t==='match'){if(!L.m)L.m={en:shuffle(e.pairs.map(p=>p[0])),es:shuffle(e.pairs.map(p=>p[1])),sel:null,done:[],bad:null};const m=L.m;
+  body=`<div class="mgrid"><div>${m.en.map(t=>`<button class="opt ${m.done.includes(t)?'y':''} ${m.sel===t?'sel':''}" data-en="${t}" ${m.done.includes(t)?'disabled':''}>${t}</button>`).join('')}</div><div>${m.es.map(t=>{const p=e.pairs.find(p=>p[1]===t);const d=m.done.includes(p[0]);return `<button class="opt ${d?'y':''} ${m.bad===t?'n':''}" data-es="${t}" ${d?'disabled':''}>${t}</button>`}).join('')}</div></div>`}
+ else{
+  const big=e.t==='readEs'?`<div class="prompt">${e.w[1]}</div>`:e.t==='readEn'?`<div class="prompt">${e.w[0]} <button class="speak" id="pl" aria-label="Escuchar">${SPK}</button></div>`:e.t==='repeat'?`<div class="prompt">${e.w[0]}<small>${e.w[1]}</small></div><div class="row" style="justify-content:center"><button class="bigspk" id="pl" aria-label="Escuchar">${SPK}</button><button class="btn" id="slow">Más lento</button></div>`:`<div class="row" style="justify-content:center"><button class="bigspk" id="pl" aria-label="Escuchar">${SPK}</button>${e.t==='hearEs'?'':'<button class="btn" id="slow">Más lento</button>'}</div>`;
+  const resp=e.t==='dict'?`<input id="dIn" class="din" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe en inglés" ${a?'disabled':''}>`:e.t==='repeat'?'':`<div>${e.opts.map(o=>{const ans=e.t==='readEn'?e.w[1]:e.w[0];return `<button class="opt ${a?(o===ans?'y':o===a.pick?'n':''):''}" data-o="${o}">${o}</button>`}).join('')}</div>`;
+  body=big+resp}
+ const foot=a?`<div class="lfoot ${a.ok?'y':'n'}"><b class="t">${a.ok?(L.streak>=3?`¡${L.streak} seguidas! 🔥`.replace(' 🔥',''):pick(['¡Excelente!','¡Así se habla, counsel!','¡Perfecto!','¡Bien!'])):a.soft?'Sigue practicando esta:':'Respuesta correcta:'}</b>${e.t==='match'?'':`<span>${e.w[0]} = ${e.w[1]}</span>`}<button class="btn ${a.ok?'lime':'red'} big" id="lc">Continuar</button></div>`
+  :e.t==='dict'?`<button class="btn lime big" id="chk" style="margin-top:14px">Comprobar</button>`:e.t==='repeat'?speakFoot(L,e.w[0]):'';
+ V.innerHTML=`<div class="lhead"><button class="speak" id="lx" aria-label="Salir" style="color:var(--mut)">✕</button><div class="bar" style="flex:1;height:16px"><i style="width:${pct}%;background:linear-gradient(90deg,#7ed957,#2de2e6)"></i></div><span class="hearts">${'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z" fill="#ff4f7b"/></svg>'.repeat(L.hearts)}</span></div>
+ <h2 style="margin:18px 0 14px">${LT[e.t]}</h2>${body}${foot}`;
+ $('#lx').onclick=()=>{LS=null;try{speechSynthesis.cancel()}catch(_){}lessons()};
+ const pl=$('#pl');if(pl)pl.onclick=()=>playEx(e);const sl=$('#slow');if(sl)sl.onclick=()=>say(e.w[0],'en-US',.55);
+ if(!a&&L.fresh!==L.i){L.fresh=L.i;setTimeout(()=>playEx(e),250)}
+ if(a){$('#lc').onclick=()=>{tone('tap');L.i++;L.ans=null;L.m=null;renderLs()};return}
+ if(e.t==='match'){V.querySelectorAll('[data-en]').forEach(b=>b.onclick=()=>{L.m.sel=b.dataset.en;L.m.bad=null;say(b.dataset.en);renderLs()});V.querySelectorAll('[data-es]').forEach(b=>b.onclick=()=>{const m=L.m;if(!m.sel)return;const p=e.pairs.find(p=>p[0]===m.sel);if(p[1]===b.dataset.es){m.done.push(m.sel);m.sel=null;tone('pop',m.done.length+1);if(m.done.length===4){L.right++;L.streak++;L.ans={ok:true};tone('good')}}else{m.bad=b.dataset.es;tone('bad')}renderLs()});return}
+ if(e.t==='dict'){const inp=$('#dIn');inp.focus();const chk=()=>{if(!inp.value.trim())return;answerLs(norm(inp.value)===norm(e.w[0]),inp.value)};$('#chk').onclick=chk;inp.onkeydown=k=>{if(k.key==='Enter')chk()};return}
+ if(e.t==='repeat'){bindSpeak(L,e.w[0],renderLs,answerLs);return}
+ V.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answerLs(b.dataset.o===(e.t==='readEn'?e.w[1]:e.w[0]),b.dataset.o))};
+const answerLs=(ok,p,soft)=>{const L=LS,e=L.list[L.i];L.ans={ok,pick:p,soft};if(!ok&&soft){L.streak=0;tone('tap');renderLs();return}if(ok){L.right++;L.streak++;tone(L.streak>=3?'merge':'good');if(e.t!=='hearEs')say(e.w[0])}else{L.hearts--;L.streak=0;tone('bad');if(!L.retry.has(L.i)){L.retry.add(L.list.length);L.list.push({...e,opts:shuffle(e.opts?e.opts.slice():[])})}say(e.w[0])}renderLs()};
+const endLesson=()=>{const L=LS,u=L.u,pass=L.hearts>0;LS=null;
+ if(pass){S.les[u]=Math.min((S.les[u]||0)+1,3);const xp=60+L.right*3;addXP(xp);S.day.les++;checkTask('les');tone('win');confetti(80);save()}else tone('bad');
+ V.innerHTML=`<section class="intro ${pass?'cr':''}" style="text-align:center">${person(pass?'vance':'marco',96)}<h1 style="margin:10px 0">${pass?'¡Lección completa!':'Sin vidas'}</h1><p style="font-weight:800">${pass?`${L.right} aciertos · +${60+L.right*3} XP${S.les[u]===3?`<br>Unidad “${UNITS[u].t}” terminada.`:''}`:'Marco dice: nadie gana un juicio a la primera. Inténtalo otra vez.'}</p><div class="row"><button class="btn ${pass?'gold':'lime'}" id="ag">${pass?'Siguiente lección':'Reintentar'}</button><button class="btn" id="bk">Ver unidades</button></div></section>`;
+ $('#ag').onclick=()=>startLesson(pass?curUnit():u);$('#bk').onclick=()=>lessons()};
+
+/* ---------- general English ---------- */
+const GEN=[
+ {t:'Presente simple y continuo',c:'#ff4fa3',tip:'<b>Presente simple</b> = rutinas y hechos: <i>She works at a law firm.</i><br><b>Presente continuo</b> = lo que pasa ahora o es temporal: <i>She is working on a case this week.</i><br>Ojo: con he/she/it el verbo lleva <b>-s</b> (he works, she files). En preguntas y negativos: do/does + verbo base.',
+  it:[["She ___ at a law firm in Monterrey.","works",["work","working"],"Ella trabaja en un despacho en Monterrey."],["Right now, the judge ___ to the witness.","is listening",["listens","listen"],"En este momento, el juez está escuchando al testigo."],["My boss ___ coffee every morning.","drinks",["drink","is drink"],"Mi jefe toma café cada mañana."],["We ___ on a difficult case this week.","are working",["works","is work"],"Estamos trabajando en un caso difícil esta semana."],["___ you speak English at work?","Do",["Does","Are"],"¿Hablas inglés en el trabajo?"],["The court ___ open on Sundays.","doesn't",["don't","isn't"],"El juzgado no abre los domingos."],["Look! The defendant ___.","is crying",["cries","cry"],"¡Mira! El acusado está llorando."],["He usually ___ his emails in the afternoon.","answers",["answer","is answering"],"Normalmente contesta sus correos en la tarde."]]},
+ {t:'Pasado simple',c:'#ff8a3d',tip:'Para acciones terminadas: <i>yesterday, last week, in 2020</i>.<br>Verbos regulares con <b>-ed</b> (worked, signed). Irregulares hay que memorizarlos: go→<b>went</b>, see→<b>saw</b>, win→<b>won</b>, leave→<b>left</b>.<br>Negativo y pregunta: <b>did</b> + verbo base: <i>I didn\'t see it. Did you finish?</i>',
+  it:[["Yesterday I ___ to the courthouse.","went",["go","goed"],"Ayer fui al juzgado."],["The police ___ the suspect last night.","arrested",["arrest","arrests"],"La policía arrestó al sospechoso anoche."],["She ___ the contract on Monday.","signed",["sign","signs"],"Ella firmó el contrato el lunes."],["I ___ see the email yesterday.","didn't",["not","doesn't"],"No vi el correo ayer."],["___ you finish the report last night?","Did",["Do","Are"],"¿Terminaste el reporte anoche?"],["The witness ___ a man near the dock.","saw",["seen","see"],"El testigo vio a un hombre cerca del muelle."],["We ___ the case in 2023.","won",["win","winned"],"Ganamos el caso en 2023."],["He ___ his phone at the office.","left",["leaved","leave"],"Dejó su teléfono en la oficina."]]},
+ {t:'Presente perfecto',c:'#ffd23f',tip:'<b>have/has + participio</b>. Se usa para:<br>• Experiencias: <i>I have never been to court.</i><br>• Algo que empezó y sigue: <i>I have worked here <b>since</b> 2021 / <b>for</b> five years.</i><br>• Resultados recientes: <i>I have <b>just</b> sent it. He has <b>already</b> finished. Not <b>yet</b>.</i><br>Con since/for nunca uses presente simple.',
+  it:[["I ___ in this firm since 2021.","have worked",["work","worked"],"Trabajo en este despacho desde 2021."],["She ___ never been to the United States.","has",["have","is"],"Ella nunca ha ido a Estados Unidos."],["We have known the client ___ ten years.","for",["since","during"],"Conocemos al cliente desde hace diez años."],["They have lived here ___ 2018.","since",["for","from"],"Viven aquí desde 2018."],["I have just ___ the documents.","sent",["send","sended"],"Acabo de enviar los documentos."],["___ you ever testified in court?","Have",["Did","Has"],"¿Alguna vez has declarado en un juicio?"],["The judge hasn't decided ___.","yet",["already","still"],"El juez todavía no ha decidido."],["He has ___ finished the memo.","already",["yet","ever"],"Ya terminó el memorándum."]]},
+ {t:'Futuro',c:'#7ed957',tip:'<b>going to</b> = planes ya decididos: <i>I\'m going to apply for the job.</i><br><b>will</b> = decisiones del momento, promesas y predicciones: <i>I\'ll call you back. I think she will win.</i><br><b>Presente continuo</b> = citas ya fijadas: <i>The hearing is taking place on Monday.</i>',
+  it:[["I'm ___ to apply for a remote job.","going",["go","will"],"Voy a aplicar a un trabajo remoto."],["The phone is ringing. I ___ answer it.","will",["going","am"],"Suena el teléfono. Yo contesto."],["Don't worry, I ___ send you the file today.","will",["am","going"],"No te preocupes, te mando el archivo hoy."],["The hearing ___ place next Monday.","is taking",["is take","taking"],"La audiencia se lleva a cabo el próximo lunes."],["I think the jury ___ believe her.","will",["is","going"],"Creo que el jurado le va a creer."],["We ___ going to meet the client at 3 p.m.","are",["will","is"],"Nos vamos a reunir con el cliente a las 3 p.m."],["___ you help me with this translation?","Will",["Are","Going"],"¿Me ayudas con esta traducción?"],["It ___ rain tomorrow, so take an umbrella.","is going to",["going","will to"],"Va a llover mañana, lleva paraguas."]]},
+ {t:'Modales',c:'#2de2e6',tip:'<b>can</b> = poder/saber · <b>should</b> = deberías (consejo) · <b>must</b> = obligación fuerte · <b>have to</b> = obligación externa · <b>mustn\'t</b> = prohibido · <b>don\'t have to</b> = no es necesario.<br>Después de un modal va el verbo base: <i>She must sign</i> (nunca "must to sign").',
+  it:[["You ___ sign here, please.","must",["must to","musts"],"Debe firmar aquí, por favor."],["I ___ speak three languages.","can",["can to","cans"],"Puedo hablar tres idiomas."],["You ___ talk to a lawyer before signing.","should",["should to","shoulds"],"Deberías hablar con un abogado antes de firmar."],["Witnesses ___ lie in court.","mustn't",["don't have to","can"],"Los testigos no deben mentir en el juicio."],["You ___ come to the office tomorrow; you can work from home.","don't have to",["mustn't","can't"],"No tienes que venir mañana; puedes trabajar desde casa."],["She ___ to submit the form by Friday.","has",["have","must"],"Tiene que entregar el formulario antes del viernes."],["___ I ask you a question?","Could",["Do","Am"],"¿Puedo hacerle una pregunta?"],["The tenant ___ pay the rent on time.","shall",["shall to","shalls"],"El arrendatario deberá pagar la renta a tiempo."]]},
+ {t:'Preposiciones',c:'#9b5cff',tip:'<b>in</b> = meses, años, ciudades (in May, in 2025, in Texas).<br><b>on</b> = días y fechas (on Monday, on May 5).<br><b>at</b> = horas y lugares exactos (at 9 a.m., at the court).<br>Combinaciones fijas que debes memorizar: depend <b>on</b>, responsible <b>for</b>, interested <b>in</b>, accused <b>of</b>.',
+  it:[["The hearing is ___ Monday.","on",["in","at"],"La audiencia es el lunes."],["The meeting starts ___ 10 a.m.","at",["in","on"],"La reunión empieza a las 10 a.m."],["She was born ___ 1995.","in",["on","at"],"Ella nació en 1995."],["It depends ___ the judge.","on",["of","from"],"Depende del juez."],["He is responsible ___ the immigration cases.","for",["of","to"],"Él es responsable de los casos de migración."],["I'm interested ___ the position.","in",["on","for"],"Me interesa el puesto."],["She was accused ___ fraud.","of",["for","to"],"La acusaron de fraude."],["We'll see you ___ the courthouse.","at",["in","on"],"Te vemos en el juzgado."]]},
+ {t:'Condicionales',c:'#ff4fa3',tip:'<b>1er condicional</b> (real): If + presente, will + verbo: <i>If you sign, we will start.</i><br><b>2º condicional</b> (hipotético): If + pasado, would + verbo: <i>If I knew, I would tell you.</i><br><b>Cero</b> (hechos): If + presente, presente: <i>If you heat ice, it melts.</i><br>Nunca pongas would justo después de if.',
+  it:[["If you sign today, we ___ start tomorrow.","will",["would","are"],"Si firmas hoy, empezamos mañana."],["If I ___ the answer, I would tell you.","knew",["know","would know"],"Si supiera la respuesta, te diría."],["If the client calls, ___ him I'm in a meeting.","tell",["told","telling"],"Si llama el cliente, dile que estoy en junta."],["If she ___ more time, she would study more.","had",["has","would have"],"Si tuviera más tiempo, estudiaría más."],["If you heat ice, it ___.","melts",["melted","would melt"],"Si calientas hielo, se derrite."],["We would win the case if we ___ that witness.","had",["have","would have"],"Ganaríamos el caso si tuviéramos a ese testigo."],["If it ___ tomorrow, the event will be cancelled.","rains",["will rain","rained"],"Si llueve mañana, se cancela el evento."],["Unless you pay, they ___ sue you.","will",["would","are"],"A menos que pagues, te van a demandar."]]},
+ {t:'Preguntas y cortesía',c:'#ff8a3d',tip:'En el trabajo se pide con cortesía: <i>Could you…? Would you mind + -ing? I was wondering if…</i><br>En preguntas indirectas el orden es normal, sin invertir: <i>Can you tell me where the courtroom <b>is</b>?</i> (no "where is the courtroom").',
+  it:[["___ you send me the file, please?","Could",["Do","Are"],"¿Me podrías enviar el archivo, por favor?"],["Would you mind ___ the door?","closing",["close","to close"],"¿Te molestaría cerrar la puerta?"],["Can you tell me where the courtroom ___?","is",["is it","it is"],"¿Me puede decir dónde está la sala?"],["What ___ you do last weekend?","did",["do","were"],"¿Qué hiciste el fin de semana?"],["How long ___ you been a lawyer?","have",["are","do"],"¿Cuánto tiempo llevas como abogada?"],["I was wondering ___ you could help me.","if",["that","what"],"Me preguntaba si me podrías ayudar."],["___ does the hearing start?","What time",["What hour","How time"],"¿A qué hora empieza la audiencia?"],["Do you know when the deadline ___?","is",["is it","does"],"¿Sabes cuándo es la fecha límite?"]]},
+ {t:'Phrasal verbs de oficina',c:'#7ed957',tip:'Verbos de dos palabras que se usan todo el tiempo en el trabajo:<br><b>fill out</b> (llenar un formulario) · <b>find out</b> (averiguar) · <b>look into</b> (investigar) · <b>follow up</b> (dar seguimiento) · <b>set up</b> (organizar) · <b>call back</b> (devolver la llamada) · <b>go over</b> (revisar) · <b>call off</b> (cancelar).',
+  it:[["Can you ___ out the form?","fill",["full","feel"],"¿Puedes llenar el formulario?"],["I'll ___ into the problem.","look",["see","watch"],"Voy a investigar el problema."],["We need to ___ out who sent the letter.","find",["search","know"],"Tenemos que averiguar quién mandó la carta."],["I'm writing to follow ___ on our meeting.","up",["on","in"],"Le escribo para dar seguimiento a nuestra reunión."],["Could you ___ up a call with the client?","set",["put","do"],"¿Podrías organizar una llamada con el cliente?"],["She will call you ___ in five minutes.","back",["again","return"],"Te devuelve la llamada en cinco minutos."],["Let's go ___ the contract together.","over",["on","by"],"Revisemos el contrato juntos."],["The meeting was called ___ because of the storm.","off",["out","down"],"La reunión se canceló por la tormenta."]]},
+ {t:'Voz pasiva y conectores',c:'#2de2e6',tip:'<b>Pasiva</b> = be + participio. Muy común en lo legal: <i>The contract was signed. The suspect has been arrested.</i><br><b>Conectores</b> para escribir mejor: <b>however</b> (sin embargo) · <b>although</b> (aunque) · <b>therefore</b> (por lo tanto) · <b>in addition</b> (además).',
+  it:[["The contract ___ signed yesterday.","was",["is","were"],"El contrato se firmó ayer."],["The suspect has ___ arrested.","been",["be","being"],"El sospechoso ha sido arrestado."],["English ___ spoken in many law firms.","is",["are","be"],"El inglés se habla en muchos despachos."],["The documents will ___ sent tomorrow.","be",["been","being"],"Los documentos se enviarán mañana."],["The case was difficult. ___, we won.","However",["Although","Because"],"El caso fue difícil. Sin embargo, ganamos."],["___ he was tired, he finished the brief.","Although",["However","Therefore"],"Aunque estaba cansado, terminó el escrito."],["The evidence was clear; ___, the jury convicted him.","therefore",["although","however"],"La prueba era clara; por lo tanto, el jurado lo condenó."],["She speaks Spanish. ___, she speaks English and French.","In addition",["However","Although"],"Habla español. Además, habla inglés y francés."]]}
+];
+const fullS=it=>it[0].replace('___',it[1]);
+const curGen=()=>{let u=0;while(u<GEN.length-1&&(S.gen[u]||0)>=3)u++;return u};
+const genTip=(u,then)=>{const g=GEN[u];modal(`<span class="tag" style="background:${g.c}">Mini-clase · unidad ${u+1}</span><h2 style="margin:10px 0">${g.t}</h2><div class="dossier" style="font-size:16px;margin:0"><p style="margin:0">${g.tip}</p></div><p class="mut" style="margin-top:12px">Ejemplos de esta unidad:</p>${g.it.slice(0,3).map(it=>`<button class="opt" data-say="${fullS(it).replace(/"/g,'&quot;')}">${SPK.replace('class="ic"','class="ic" style="vertical-align:-4px;margin-right:6px"')}${fullS(it)}<br><small class="mut">${it[3]}</small></button>`).join('')}<button class="btn lime big" id="mOk" style="margin-top:14px">${then?'¡A practicar!':'Entendido'}</button>`);$('#sheet').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));$('#mOk').onclick=()=>{closeM();if(then)then()}};
+let GS=null;
+const GTYPES=['fill','order','listen','fix','speak'];
+const startGen=u=>{const items=GEN[u].it;let pool=[],ty=[];const list=[];
+ for(let n=0;n<10;n++){if(!pool.length)pool=shuffle(items.slice());if(!ty.length)ty=shuffle(GTYPES.slice());const it=pool.pop();let t=ty.pop();if(t==='order'&&fullS(it).split(' ').length>9)t='fill';list.push(mkGen(t,it,items))}
+ GS={u,list,i:0,hearts:5,right:0,ans:null,retry:new Set(),streak:0};renderGs()};
+const mkGen=(t,it,items)=>{const e={t,it,full:fullS(it)};
+ if(t==='fill')e.opts=shuffle([it[1],...it[2]]);
+ if(t==='fix'){e.ansT=e.full;e.opts=shuffle([e.full,...it[2].map(w=>it[0].replace('___',w))])}
+ if(t==='listen'){e.ansT=it[3];e.opts=shuffle([it[3],...shuffle(items.filter(x=>x!==it).map(x=>x[3])).slice(0,3)])}
+ if(t==='order'){e.words=e.full.split(' ');e.pool=shuffle(e.words.map((w,k)=>({w,k})));if(e.pool.every((x,k)=>x.k===k))e.pool.reverse();e.picked=[]}
+ return e};
+const GT={fill:'Completa la oración',order:'Ordena la oración',listen:'Escucha y elige qué significa',fix:'¿Cuál oración es correcta?',speak:'Escucha y repítelo en voz alta dos veces'};
+const renderGs=()=>{const L=GS;if(L.i>=L.list.length||L.hearts<=0){endGen();return}
+ const e=L.list[L.i],a=L.ans,pct=Math.min(L.i/L.list.length*100,100),it=e.it,correct=e.t==='fill'?it[1]:e.ansT;
+ let body='';
+ if(e.t==='fill')body=`<div class="prompt" style="font-size:24px">${it[0].replace('___',`<span class="blank">${a?it[1]:'_____'}</span>`)}<small>${it[3]}</small></div>`+e.opts.map(o=>`<button class="opt ${a?(o===it[1]?'y':o===a.pick?'n':''):''}" data-o="${o}">${o}</button>`).join('');
+ if(e.t==='fix')body=`<div class="prompt" style="font-size:18px;font-family:Nunito;font-weight:800">${it[3]}</div>`+e.opts.map(o=>`<button class="opt ${a?(o===correct?'y':o===a.pick?'n':''):''}" data-o="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('');
+ if(e.t==='listen')body=`<div class="row" style="justify-content:center"><button class="bigspk" id="pl" aria-label="Escuchar">${SPK}</button><button class="btn" id="slow">Más lento</button></div>`+e.opts.map(o=>`<button class="opt ${a?(o===correct?'y':o===a.pick?'n':''):''}" data-o="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('');
+ if(e.t==='speak')body=`<div class="prompt" style="font-size:24px">${e.full}<small>${it[3]}</small></div><div class="row" style="justify-content:center"><button class="bigspk" id="pl" aria-label="Escuchar">${SPK}</button><button class="btn" id="slow">Más lento</button></div>`;
+ if(e.t==='order')body=`<p class="mut" style="margin-top:-6px">${it[3]}</p><div class="slot ${a?(a.ok?'ok':''):''}" id="gslot">${e.picked.map((x,n)=>`<button class="chip ${a&&!a.ok?(x.k===n?'good':'bad'):''}" style="--cc:${CHIPC[x.k%6]}" data-s="${n}">${x.w}</button>`).join('')}</div><div class="pool" id="gpool">${e.pool.map((x,n)=>`<button class="chip" style="--cc:${CHIPC[x.k%6]}" data-p="${n}">${x.w}</button>`).join('')}</div>`;
+ const foot=a?`<div class="lfoot ${a.ok?'y':'n'}"><b class="t">${a.ok?(L.streak>=3?`¡${L.streak} seguidas!`:pick(['¡Excelente!','¡Perfecto!','¡Muy bien!','¡Así se habla!'])):a.soft?'Sigue practicando esta:':'Respuesta correcta:'}</b><span>${e.full}</span><button class="btn ${a.ok?'lime':'red'} big" id="gc">Continuar</button></div>`
+  :e.t==='speak'?speakFoot(L,e.full):'';
+ V.innerHTML=`<div class="lhead"><button class="speak" id="gx" aria-label="Salir" style="color:var(--mut)">✕</button><div class="bar" style="flex:1;height:16px"><i style="width:${pct}%;background:linear-gradient(90deg,${GEN[L.u].c},#2de2e6)"></i></div><span class="hearts">${'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z" fill="#ff4f7b"/></svg>'.repeat(L.hearts)}</span></div>
+ <div class="row" style="justify-content:space-between;margin:16px 0 12px;flex-wrap:nowrap"><h2>${GT[e.t]}</h2><button class="btn" id="gtip" style="flex:none;min-height:40px;padding:6px 12px">Mini-clase</button></div>${body}${foot}`;
+ $('#gx').onclick=()=>{GS=null;try{speechSynthesis.cancel()}catch(_){}lessons()};
+ $('#gtip').onclick=()=>genTip(L.u);
+ const pl=$('#pl');if(pl)pl.onclick=()=>say(e.full);const sl=$('#slow');if(sl)sl.onclick=()=>say(e.full,'en-US',.55);
+ if(!a&&L.fresh!==L.i){L.fresh=L.i;if(e.t==='listen'||e.t==='speak')setTimeout(()=>say(e.full),250)}
+ if(a){$('#gc').onclick=()=>{tone('tap');L.i++;L.ans=null;renderGs()};return}
+ if(e.t==='speak'){bindSpeak(L,e.full,renderGs,answerGs);return}
+ if(e.t==='order'){$('#gpool').onclick=ev=>{const b=ev.target.closest('[data-p]');if(!b)return;tone('pop',e.picked.length+1);e.picked.push(e.pool.splice(+b.dataset.p,1)[0]);if(!e.pool.length){answerGs(e.picked.map(x=>x.w).join(' ')===e.full,'');return}renderGs()};$('#gslot').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;tone('tap');e.pool.push(e.picked.splice(+b.dataset.s,1)[0]);renderGs()};return}
+ V.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answerGs(b.dataset.o===correct,b.dataset.o))};
+const answerGs=(ok,p,soft)=>{const L=GS,e=L.list[L.i];L.ans={ok,pick:p,soft};if(!ok&&soft){L.streak=0;tone('tap');renderGs();return}if(ok){L.right++;L.streak++;tone(L.streak>=3?'merge':'good')}else{L.hearts--;L.streak=0;tone('bad');if(!L.retry.has(L.i)){L.retry.add(L.list.length);L.list.push(mkGen(e.t,e.it,GEN[L.u].it))}}say(e.full);renderGs()};
+const endGen=()=>{const L=GS,u=L.u,pass=L.hearts>0;GS=null;
+ if(pass){S.gen[u]=Math.min((S.gen[u]||0)+1,3);const xp=60+L.right*3;addXP(xp);S.day.les++;checkTask('les');tone('win');confetti(80);save()}else tone('bad');
+ V.innerHTML=`<section class="intro ${pass?'cr':''}" style="text-align:center">${person(pass?'vance':'marco',96)}<h1 style="margin:10px 0">${pass?'¡Lección completa!':'Sin vidas'}</h1><p style="font-weight:800">${pass?`${L.right} aciertos · +${60+L.right*3} XP${S.gen[u]===3?`<br>Unidad “${GEN[u].t}” terminada.`:''}`:'Repasa la mini-clase y vuelve a intentarlo.'}</p><div class="row"><button class="btn ${pass?'gold':'lime'}" id="ag">${pass?'Siguiente lección':'Reintentar'}</button><button class="btn" id="bk">Ver unidades</button></div></section>`;
+ $('#ag').onclick=()=>{const nu=pass?curGen():u;if(pass&&nu!==u&&!(S.gen[nu]||0))genTip(nu,()=>startGen(nu));else startGen(nu)};$('#bk').onclick=()=>lessons()};
+const genPath=()=>{const cu=curGen();return `<p class="mut">Gramática y vocabulario básico de B1 a B2, con ejemplos de la vida diaria y del trabajo legal. Cada unidad empieza con una mini-clase de 1 minuto.</p><div class="path">${GEN.map((g,i)=>{const d=S.gen[i]||0,open=i<=cu;return `<div class="unit ${open?'':'lockU'} ${i===cu?'cur':''}"><div class="uh"><span class="un" style="--uc:${g.c}">${i+1}</span><div><b style="font-family:Fredoka;font-size:19px">${g.t}</b><small>${g.it.slice(0,1).map(fullS)[0]}</small></div></div><div class="dots">${[0,1,2].map(k=>`<i class="${k<d?'on':''}"></i>`).join('')}</div>${open?`<div class="row"><button class="btn" data-tip="${i}" style="flex:0 0 auto">Mini-clase</button><button class="btn ${i===cu&&d<3?'lime':''}" data-g="${i}">${d>=3?'Practicar otra vez':`Lección ${d+1}`}</button></div>`:'<small class="mut">Termina la unidad anterior</small>'}</div>`}).join('')}</div>`};
+
+/* ---------- boot ---------- */
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#inst').style.display='inline-flex'});
+$('#inst').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;$('#inst').style.display='none'};
+addEventListener('appinstalled',()=>{$('#inst').style.display='none';tone('win');confetti();toast('¡App instalada! Búscala en tu pantalla de inicio.',3500)});
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+
+$('#snd').onclick=()=>{S.mute=!S.mute;updHdr();save();tone('good')};
+let lastAct=Date.now(),tick=0;
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
+setInterval(()=>{rollDay();regen();if(!document.hidden&&Date.now()-lastAct<60000){S.day.sec++;const s=S.day.sec;if(s===300)streakHit();if(s===900&&!S.day.pause){S.day.pause=true;tone('coin');toast('Micro-pausa: estírate un minuto y toma agua.',4500)}if(s>=1800&&!S.day.goal){S.day.goal=true;addXP(100);tone('win');confetti(100);modal(`<div style="text-align:center">${heroSvg()}<h1 style="margin-top:14px">¡30 minutos!</h1><p>Meta del día cumplida · +100 XP.<br>Ms. Vance está impresionada.</p><button class="btn gold big" id="mOk">Seguir (si quieres)</button></div>`);$('#mOk').onclick=closeM}}if(cur==='home')updRing();if(cur==='merge')updEnergy();if(++tick%5===0)save()},1000);
+addEventListener('visibilitychange',save);
+if(!S.board.some(Boolean))seed();
+regen();rollDay();fillOrders();updHdr();go('home');
+if(!S.intro2){modal(`${heroSvg()}<h1 style="margin:14px 0 6px">Bienvenida a Vance &amp; Reyes LLP</h1><p>Eres la nueva abogada asociada del despacho. Cada día tienes un docket: <b>30 minutos</b> de inglés jurídico en juegos.</p><p><b style="color:#7ed957">Lecciones:</b> inglés jurídico e inglés general (gramática y básicos).<br><b style="color:#ff4fa3">Legal Crush:</b> junta términos iguales y limpia el tablero.<br><b style="color:#2de2e6">Evidencia:</b> combina pistas y entrégalas a los clientes.<br><b style="color:#ff8a3d">Cláusulas:</b> desarma y arma contratos.<br><b style="color:#b88bff">Caso:</b> resuelve un asesinato capítulo por capítulo.</p><p class="mut">Sube el volumen: todo tiene sonido y pronunciación. Tu progreso se guarda en este teléfono.</p><button class="btn red big" id="mOk">¡Empezar!</button>`,false);$('#mOk').onclick=()=>{S.intro2=true;save();closeM();tone('win');confetti()}}
+}
+</script>
+</body>
+</html>
