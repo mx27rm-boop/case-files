@@ -233,6 +233,8 @@ button{font:inherit;color:inherit}
 .nw span{flex:1}.nw b{font-family:Fredoka;font-size:19px;display:block;line-height:1.1}.nw small{color:#8a6fd0;font-weight:800}
 .ct b.m{font-size:8.5px}.ct b.s{font-size:7.5px;letter-spacing:-.02em}
 @media(max-width:400px){.ct b.m{font-size:7.5px}.ct b.s{font-size:6.8px}}
+.evb{background:var(--p1);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:10px;display:grid;gap:4px}
+.evb>div:first-child{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.evb b{font-family:Fredoka;font-size:18px;color:var(--sun)}.evb span{font-weight:800}.evb small{color:var(--mut);font-weight:700}
 /* chrome */
 .nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:rgba(22,15,58,.97);border-top:2px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
 .nav button{flex:1;max-width:110px;background:none;border:0;color:var(--mut);font-weight:900;font-size:11.5px;display:grid;justify-items:center;gap:2px;min-height:54px;cursor:pointer;border-radius:12px}
@@ -320,6 +322,37 @@ const IT={
   {en:'Warrant',sh:'Warrant',es:'orden judicial',def:'A document signed by a judge that allows a search or an arrest.',ex:'Judge Harris signed the search warrant.'},
   {en:'Arrest',sh:'Arrest',es:'arresto / detención',def:'When the police take a person into custody.',ex:'The arrest happened at midnight.'}]
 };
+Object.assign(CH,{
+ con:{n:'Contracts',c:'#14b8a6',ic:'<path d="M3 12l4-4 5 3 5-3 4 4-9 7z"/>'},
+ pay:{n:'Money',c:'#eab308',ic:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6v12"/>'},
+ prp:{n:'Property',c:'#f97316',ic:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>'},
+ brc:{n:'Disputes',c:'#ef4444',ic:'<path d="M13 2 5 13h6l-1 9 8-12h-6z"/>'},
+ cmp:{n:'Companies',c:'#6366f1',ic:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>'},
+ imm:{n:'Immigration',c:'#0ea5e9',ic:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>'},
+ asy:{n:'Asylum',c:'#ec4899',ic:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'},
+ fam:{n:'Family Law',c:'#a855f7',ic:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-4 2-6 5-6s5 2 5 6M11 20c0-4 2-6 5-6s5 2 5 6"/>'},
+ lab:{n:'Labor Law',c:'#22c55e',ic:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>'},
+ inj:{n:'Personal Injury',c:'#f43f5e',ic:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'}
+});
+const _E=(en,sh,es,def,ex)=>({en,sh,es,def,ex});
+Object.assign(IT,{
+ con:[_E('Offer','Offer','oferta','A proposal to make a deal on specific terms.','The buyer made an offer of $50,000.'),_E('Acceptance','Acceptance','aceptación','Agreeing to all the terms of an offer.','Her email was a clear acceptance of the offer.'),_E('Consideration','Considerat.','contraprestación','Something of value that each party gives in a contract.','Money is the most common form of consideration.'),_E('Covenant','Covenant','pacto / obligación contractual','A formal promise inside a contract.','The lease includes a covenant not to sublet.'),_E('Enforceable Agreement','Enforceable','acuerdo exigible','An agreement that a court will make the parties follow.','Without consideration, it is not an enforceable agreement.')],
+ pay:[_E('Fee','Fee','honorarios','Money paid for a professional service.','Our fee for the consultation is $150.'),_E('Invoice','Invoice','factura','A document that asks for payment.','Please send the invoice to the client.'),_E('Payment','Payment','pago','Money given to pay a debt or a bill.','The payment is due on the first of the month.'),_E('Escrow','Escrow','depósito en garantía (escrow)','Money held by a third party until a deal is completed.','The deposit stays in escrow until closing.'),_E('Settlement','Settlement','convenio / acuerdo de pago','An agreement that ends a dispute, often with a payment.','They reached a settlement of $200,000.')],
+ prp:[_E('Lease','Lease','arrendamiento','A contract to rent a property.','The lease ends in June.'),_E('Deed','Deed','escritura','A legal document that transfers property.','They signed the deed at the notary\'s office.'),_E('Title','Title','título de propiedad','The legal right to own a property.','The title is in her name.'),_E('Mortgage','Mortgage','hipoteca','A loan to buy a property, secured by that property.','They pay their mortgage every month.'),_E('Estate','Estate','patrimonio / herencia','Everything a person owns, especially when they die.','Her estate was divided among her children.')],
+ brc:[_E('Dispute','Dispute','controversia','A disagreement between two parties.','The dispute started over an unpaid invoice.'),_E('Breach','Breach','incumplimiento','Failing to do what a contract requires.','Late delivery is a breach of contract.'),_E('Claim','Claim','reclamación','A formal demand for money or a right.','The company filed a claim for damages.'),_E('Damages','Damages','daños y perjuicios','Money a court orders someone to pay for a loss.','The jury awarded $1 million in damages.'),_E('Award','Award','laudo / monto otorgado','A decision or amount given by a judge or arbitrator.','The arbitrator\'s award is final.')],
+ cmp:[_E('Partner','Partner','socio','An owner of a business together with others.','She became a partner at the firm.'),_E('Shareholder','Shareholder','accionista','A person who owns shares of a company.','Shareholders vote once a year.'),_E('Board','Board','consejo de administración','The group of people who direct a company.','The board approved the merger.'),_E('Corporation','Corporation','sociedad / corporación','A company that is a legal person, separate from its owners.','The corporation was sued, not its owners.'),_E('Merger','Merger','fusión','When two companies join to become one.','The merger created the largest bank in the region.')],
+ imm:[_E('Passport','Passport','pasaporte','An official document to travel to other countries.','Your passport expires next year.'),_E('Visa','Visa','visa','Permission to enter a country for a specific purpose.','She has a tourist visa.'),_E('Work Permit','Work Permit','permiso de trabajo','A document that allows a foreigner to work legally.','His work permit is valid for two years.'),_E('Green Card','Green Card','residencia permanente','The card that proves permanent residence in the U.S.','She received her green card after five years.'),_E('Citizenship','Citizenship','ciudadanía','Being a legal member of a country.','He applied for U.S. citizenship.')],
+ asy:[_E('Application','Application','solicitud','A formal written request.','Fill out the application in black ink.'),_E('Interview','Interview','entrevista','A meeting where an officer asks you questions.','Her asylum interview is next week.'),_E('Asylum Claim','Asylum Claim','solicitud de asilo','A request for protection because of danger in your country.','He filed an asylum claim within one year.'),_E('Immigration Judge','Imm. Judge','juez de migración','A judge who decides immigration cases.','The immigration judge asked for more evidence.'),_E('Asylum Granted','Granted','asilo concedido','The decision that gives protection to the applicant.','Asylum granted: she can stay and work.')],
+ fam:[_E('Marriage','Marriage','matrimonio','The legal union of two people.','They registered their marriage in 2015.'),_E('Separation','Separation','separación','When a couple lives apart but is still married.','They agreed to a legal separation.'),_E('Custody','Custody','custodia','The legal right to care for a child.','The mother has primary custody.'),_E('Child Support','Child Supp.','pensión alimenticia','Money a parent pays to help raise a child.','He pays child support every month.'),_E('Divorce Decree','Decree','sentencia de divorcio','The court order that ends a marriage.','The divorce decree was signed in May.')],
+ lab:[_E('Employee','Employee','empleado','A person who works for a company for a salary.','The employee worked 50 hours a week.'),_E('Wage','Wage','salario','Money paid for work, usually per hour.','The minimum wage went up this year.'),_E('Overtime','Overtime','horas extra','Hours worked beyond the normal schedule.','Overtime must be paid at 1.5 times the wage.'),_E('Wage Claim','Wage Claim','reclamación salarial','A legal demand for unpaid wages.','We filed a wage claim with the labor office.'),_E('Class Action','Class Action','demanda colectiva','A lawsuit filed by a group with the same problem.','Hundreds of workers joined the class action.')],
+ inj:[_E('Accident','Accident','accidente','An unexpected event that causes harm.','The accident happened on the highway.'),_E('Injury','Injury','lesión','Physical harm to a person.','She suffered a back injury.'),_E('Medical Records','Records','expediente médico','Documents that describe a patient\'s treatment.','Request the medical records from the hospital.'),_E('Negligence','Negligence','negligencia','Failing to act with reasonable care.','The driver\'s negligence caused the crash.'),_E('Compensation','Compensat.','indemnización','Money paid to make up for a loss or an injury.','She received compensation for her injuries.')]
+});
+KEYS.push('con','pay','prp','brc','cmp','imm','asy','fam','lab','inj');
+const SETS=[{t:'Juzgado y crimen',k:['doc','evi','tes','crt','inv']},{t:'Contratos y negocios',k:['con','pay','prp','brc','cmp']},{t:'Migración, familia y trabajo',k:['imm','asy','fam','lab','inj']}];
+const EV_GOAL=15;
+const actK=()=>SETS[Math.min(S.evSet||1,SETS.length)-1].k;
+const setOf=c=>SETS.findIndex(s=>s.k.includes(c))+1;
+
 const ALL=KEYS.flatMap(c=>IT[c].map((x,i)=>({c,l:i+1,...x})));
 
 const PEOPLE={
@@ -389,7 +422,7 @@ const MAXE=50,REGEN=30000;
 /* ---------- state ---------- */
 const KEY='casefiles-v1';
 const newDay=()=>({date:today(),sec:0,les:0,crush:0,deliv:0,obj:0,cl:0,rev:0,done:{},pause:false,goal:false});
-const fresh=()=>({xp:0,coins:60,energy:MAXE,enT:Date.now(),board:Array(42).fill(null),orders:[],cards:{},chap:0,streak:0,lastDay:null,cont:1,day:newDay(),clIdx:0,intro2:false,mute:false,les:{},gen:{},lesTab:'legal',crushLv:1,crushStars:{}});
+const fresh=()=>({xp:0,coins:60,energy:MAXE,enT:Date.now(),board:Array(42).fill(null),orders:[],cards:{},chap:0,streak:0,lastDay:null,cont:1,day:newDay(),clIdx:0,intro2:false,mute:false,les:{},gen:{},lesTab:'legal',evSet:1,evDeliv:0,crushLv:1,crushStars:{}});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign(fresh(),S||{});
@@ -486,7 +519,7 @@ function home(){
   <button class="mode" data-go="merge" style="--g:linear-gradient(135deg,#21c4d0,#2f8cff)"><b>Evidencia</b><span>Combina pistas y entrega pedidos</span></button>
   <button class="mode" data-go="clause" style="--g:linear-gradient(135deg,#ffb11f,#ff6a3d)"><b>Cláusulas</b><span>Desarma y arma contratos reales</span></button>
   <button class="mode" data-go="case" style="--g:linear-gradient(135deg,#9b5cff,#5426b0)"><b>Caso 001</b><span>The Harbor Street Murder · ${S.chap}/4</span></button>
-  <button class="mode wide" data-go="cards" style="--g:linear-gradient(135deg,#2f8cff,#9b5cff)"><b>Cartas de evidencia</b><span>${disc}/25 descubiertas · ${due} por repasar hoy</span></button>
+  <button class="mode wide" data-go="cards" style="--g:linear-gradient(135deg,#2f8cff,#9b5cff)"><b>Cartas de evidencia</b><span>${disc}/${KEYS.length*5} descubiertas · ${due} por repasar hoy</span></button>
  </section>
  <p class="foot">Racha: ${S.streak} día(s) · Aplazamientos: ${S.cont}. Un aplazamiento salva tu racha si faltas un día; ganas uno cada 7 días seguidos. La racha cuenta desde los 5 minutos de práctica.</p>`;
  V.onclick=e=>{const b=e.target.closest('[data-go]');if(b){tone('tap');if(b.dataset.tab){S.lesTab=b.dataset.tab;LS=null;GS=null}go(b.dataset.go)}};
@@ -631,30 +664,30 @@ const crushLose=()=>{tone('bad');V.innerHTML=`<section class="intro" style="text
 
 /* ---------- merge ---------- */
 const tileHtml=(it,cls='')=>{const C=CH[it.c],x=IT[it.c][it.l-1];return `<div class="tile l${it.l} ${cls}" style="--c:${C.c}"><span class="pips">${'<i></i>'.repeat(it.l)}</span><svg viewBox="0 0 24 24">${C.ic}</svg><b class="${x.sh.length>9?'xs':x.sh.length>7?'sm':''}">${x.sh}</b></div>`};
-const seed=()=>{shuffle([...Array(42).keys()]).slice(0,8).forEach(i=>S.board[i]={c:pick(KEYS),l:1})};
-const newOrder=()=>{const w=pick(WHO),n=Math.random()<.5?1:2,maxL=[3,4,4,5,5][rankIdx(S.xp)],req=[];for(let i=0;i<n;i++)req.push({c:pick(KEYS),l:2+Math.floor(Math.random()*(maxL-1))});return {w:w.k,line:pick(w.lines),req,coins:req.reduce((s,r)=>s+r.l*r.l*4,0),xp:req.reduce((s,r)=>s+r.l*25,0)}};
+const seed=()=>{shuffle([...Array(42).keys()]).slice(0,8).forEach(i=>S.board[i]={c:pick(actK()),l:1})};
+const newOrder=()=>{const w=pick(WHO),n=Math.random()<.5?1:2,maxL=[3,4,4,5,5][rankIdx(S.xp)],req=[];for(let i=0;i<n;i++)req.push({c:pick(actK()),l:2+Math.floor(Math.random()*(maxL-1))});return {w:w.k,line:pick(w.lines),req,coins:req.reduce((s,r)=>s+r.l*r.l*4,0),xp:req.reduce((s,r)=>s+r.l*25,0)}};
 const fillOrders=()=>{while(S.orders.length<3)S.orders.push(newOrder())};
 const count=(c,l)=>S.board.filter(x=>x&&x.c===c&&x.l===l).length;
 const canDeliver=o=>{const need={};o.req.forEach(r=>{const k=r.c+r.l;need[k]=(need[k]||0)+1});return Object.entries(need).every(([k,n])=>count(k.slice(0,3),+k.slice(3))>=n)};
 let drag=null;
 function merge(){
  V.onclick=null;
- V.innerHTML=`<div class="orders" id="orders"></div><div class="board" id="board"></div>
+ V.innerHTML=`<div id="evbar"></div><div class="orders" id="orders"></div><div class="board" id="board"></div>
  <div class="mbar"><button class="btn red big" id="spawn">Abrir caja de evidencia</button><div class="en">${BOLT}<span id="enTxt"></span></div></div>
  <div id="buy"></div>
  <p class="hint">Arrastra una ficha sobre otra igual para combinarlas y subir de nivel. Toca una ficha para ver qué significa.</p>`;
- renderOrders();renderBoard();updEnergy();
+ evBar();renderOrders();renderBoard();updEnergy();
  $('#spawn').onclick=spawn;
  const B=$('#board');
  B.onpointerdown=e=>{const t=e.target.closest('.tile');if(!t)return;drag={i:+t.parentNode.dataset.i,x:e.clientX,y:e.clientY,moved:false,el:t,gh:null};try{B.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
  B.onpointermove=e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);drag.gh=g;drag.el.style.opacity=.25}if(drag.gh){drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px'}};
- B.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;if(d.gh)d.gh.remove();d.el.style.opacity='';if(!d.moved){const it=S.board[d.i];if(it)showCard(it.c,it.l,false);return}const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.cell');if(!c){renderBoard();return}drop(d.i,+c.dataset.i)};
+ B.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;if(d.gh)d.gh.remove();d.el.style.opacity='';if(!d.moved){const it=S.board[d.i];if(it)showCard(it.c,it.l,false,d.i);return}const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.cell');if(!c){renderBoard();return}drop(d.i,+c.dataset.i)};
  B.onpointercancel=()=>{if(drag){if(drag.gh)drag.gh.remove();drag.el.style.opacity='';drag=null}};
 }
 const renderBoard=p=>{const B=$('#board');if(B)B.innerHTML=S.board.map((it,i)=>`<div class="cell" data-i="${i}">${it?tileHtml(it,i===p?'pop':''):''}</div>`).join('')};
 const renderOrders=()=>{const O=$('#orders');if(!O)return;fillOrders();O.innerHTML=S.orders.map((o,i)=>{const ok=canDeliver(o);return `<article class="ord">${person(o.w,52)}<div class="who">${PEOPLE[o.w].n}</div><q>${o.line}</q><div class="need">${o.req.map(r=>`<div class="mini">${tileHtml(r)}${count(r.c,r.l)?'<span class="ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10300a" stroke-width="4"><path d="m4 12 5 5 11-11"/></svg></span>':''}</div>`).join('')}<div class="rw">+${o.xp} XP<br>+${o.coins} monedas</div></div><button class="btn ${ok?'lime':''}" data-d="${i}" ${ok?'':'disabled'}>${ok?'¡Entregar!':'Te faltan piezas'}</button></article>`}).join('');O.onclick=e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled)deliver(+b.dataset.d)}};
 const updEnergy=()=>{const t=$('#enTxt');if(!t)return;t.textContent=`${S.energy}/${MAXE}`;const b=$('#buy');if(b)b.innerHTML=S.energy<5?`<button class="btn gold big" id="buyB" style="margin-top:8px" ${S.coins<40?'disabled':''}>Comprar 10 de energía · 40 monedas</button>`:'';const bb=$('#buyB');if(bb)bb.onclick=()=>{if(S.coins>=40){S.coins-=40;S.energy+=10;tone('coin');updHdr();updEnergy();save()}}};
-const spawn=()=>{if(S.energy<1){tone('bad');toast('Sin energía: se recarga 1 cada 30 s. Mientras, juega Legal Crush',3200);return}const empty=S.board.map((x,i)=>x?-1:i).filter(i=>i>=0);if(!empty.length){tone('bad');toast('Tablero lleno: combina fichas o entrega pedidos');return}const want=S.orders.flatMap(o=>o.req.map(r=>r.c)),c=Math.random()<.6&&want.length?pick(want):pick(KEYS),l=Math.random()<.12?2:1,i=pick(empty);S.board[i]={c,l};S.energy--;tone('whoosh');renderBoard(i);updEnergy();renderOrders();discover(c,l);save()};
+const spawn=()=>{if(S.energy<1){tone('bad');toast('Sin energía: se recarga 1 cada 30 s. Mientras, juega Legal Crush',3200);return}const empty=S.board.map((x,i)=>x?-1:i).filter(i=>i>=0);if(!empty.length){tone('bad');toast('Tablero lleno: combina fichas o entrega pedidos');return}const want=S.orders.flatMap(o=>o.req.map(r=>r.c)),c=Math.random()<.6&&want.length?pick(want):pick(actK()),l=Math.random()<.12?2:1,i=pick(empty);S.board[i]={c,l};S.energy--;tone('whoosh');renderBoard(i);updEnergy();renderOrders();discover(c,l);save()};
 const drop=(i,j)=>{const a=S.board[i],b=S.board[j];if(i===j||!a){renderBoard();return}
  if(!b){S.board[j]=a;S.board[i]=null;tone('tap')}
  else if(b.c===a.c&&b.l===a.l&&a.l<5){S.board[j]={c:a.c,l:a.l+1};S.board[i]=null;tone('merge');addXP(a.l*3);renderBoard(j);renderOrders();discover(a.c,a.l+1);save();return}
@@ -662,15 +695,19 @@ const drop=(i,j)=>{const a=S.board[i],b=S.board[j];if(i===j||!a){renderBoard();r
  else{S.board[j]=a;S.board[i]=b;tone('tap')}
  renderBoard();renderOrders();save()};
 const discover=(c,l)=>{const k=c+l;if(S.cards[k])return;S.cards[k]={box:0,due:today()};save();showCard(c,l,true)};
-const showCard=(c,l,isNew)=>{const x=IT[c][l-1],C=CH[c];modal(`<div class="cardx" style="--c:${C.c}"><div class="top"><div class="mini">${tileHtml({c,l})}</div><div><small>${isNew?'¡Nueva carta! · ':''}${C.n} · nivel ${l}</small><h2>${x.en}</h2></div></div><div class="body"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="es">${x.es}</span><button class="speak" id="spk" aria-label="Escuchar">${SPK}</button></div><p>${x.def}</p><p class="ex">${x.ex}</p></div></div><button class="btn teal big" id="mOk" style="margin-top:14px">${isNew?'¡Anotado!':'Cerrar'}</button>`);$('#spk').onclick=()=>say(`${x.en}. ${x.ex}`);$('#mOk').onclick=closeM;if(isNew){tone('level');confetti(24);say(x.en)}};
+const showCard=(c,l,isNew,bi)=>{const x=IT[c][l-1],C=CH[c],arch=bi!==undefined&&!actK().includes(c);modal(`<div class="cardx" style="--c:${C.c}"><div class="top"><div class="mini">${tileHtml({c,l})}</div><div><small>${isNew?'¡Nueva carta! · ':''}${C.n} · nivel ${l}</small><h2>${x.en}</h2></div></div><div class="body"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="es">${x.es}</span><button class="speak" id="spk" aria-label="Escuchar">${SPK}</button></div><p>${x.def}</p><p class="ex">${x.ex}</p></div></div>${arch?`<p class="mut" style="margin:12px 0 0">Esta ficha es de un expediente anterior y ya no la piden los clientes.</p><button class="btn gold big" id="arch" style="margin-top:8px">Archivar ficha · +${l*l*3} monedas</button>`:''}<button class="btn teal big" id="mOk" style="margin-top:14px">${isNew?'¡Anotado!':'Cerrar'}</button>`);$('#spk').onclick=()=>say(`${x.en}. ${x.ex}`);$('#mOk').onclick=closeM;if(arch)$('#arch').onclick=()=>{S.board[bi]=null;S.coins+=l*l*3;tone('coin');updHdr();renderBoard();renderOrders();save();closeM()};if(isNew){tone('level');confetti(24);say(x.en)}};
 const deliver=i=>{const o=S.orders[i],r=pick(o.req),x=IT[r.c][r.l-1],opts=shuffle([x.es,...shuffle(ALL.filter(a=>a.es!==x.es)).slice(0,3).map(a=>a.es)]);
  const sh=modal(`<div class="row" style="flex-wrap:nowrap">${person(o.w,60)}<div><b>${PEOPLE[o.w].n}</b><p class="mut" style="margin:2px 0">Antes de firmar, una pregunta:</p></div></div><h2 style="margin:14px 0 4px">What does “${x.en}” mean?</h2><div id="qo">${opts.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}</div>`,false);
  sh.querySelector('#qo').onclick=e=>{const b=e.target.closest('.opt');if(!b||sh.dataset.done)return;sh.dataset.done=1;const right=opts[+b.dataset.k]===x.es;b.classList.add(right?'y':'n');sh.querySelectorAll('.opt').forEach(q=>{if(q.textContent===x.es)q.classList.add('y')});
   const mult=right?1:.5;o.req.forEach(q=>{const k=S.board.findIndex(t=>t&&t.c===q.c&&t.l===q.l);if(k>=0)S.board[k]=null});
   if(!right)S.cards[r.c+r.l]={box:0,due:today()};
-  S.coins+=Math.round(o.coins*mult);addXP(Math.round(o.xp*mult));S.orders.splice(i,1);fillOrders();S.day.deliv++;if(right){tone('coin');confetti()}else tone('bad');
+  S.coins+=Math.round(o.coins*mult);addXP(Math.round(o.xp*mult));S.orders.splice(i,1);fillOrders();S.day.deliv++;S.evDeliv=(S.evDeliv||0)+1;const unlocked=evCheck();if(right){tone('coin');confetti()}else tone('bad');
   sh.insertAdjacentHTML('beforeend',`<div class="fb ${right?'y':'n'}"><b class="t">${right?'Case closed. ¡Pago completo!':'Casi… pago a la mitad.'}</b>${x.en} = ${x.es}. ${right?'':'Esta carta volverá en tu repaso.'}</div><button class="btn teal big" id="mOk">Siguiente cliente</button>`);
-  $('#mOk').onclick=()=>{closeM();renderBoard();renderOrders();updHdr()};checkTask('deliv');save()}};
+  $('#mOk').onclick=()=>{closeM();renderBoard();renderOrders();updHdr();evBar();if(unlocked)setTimeout(evUnlockModal,300)};checkTask('deliv');save()}};
+
+const evBar=()=>{const b=$('#evbar');if(!b)return;const st=S.evSet||1,set=SETS[st-1],last=st>=SETS.length;b.innerHTML=`<div class="evb"><div><b>Expediente ${st} de ${SETS.length}</b><span>${set.t}</span></div>${last?'<small>Todos los expedientes desbloqueados</small>':`<div class="bar"><i style="width:${Math.min(100,(S.evDeliv||0)/EV_GOAL*100)}%"></i></div><small>${S.evDeliv||0}/${EV_GOAL} entregas para abrir el expediente ${st+1}</small>`}</div>`};
+const evCheck=()=>{if((S.evSet||1)<SETS.length&&(S.evDeliv||0)>=EV_GOAL){S.evSet=(S.evSet||1)+1;S.evDeliv=0;S.orders=[];fillOrders();save();return true}return false};
+const evUnlockModal=()=>{const set=SETS[S.evSet-1];tone('win');confetti(90);modal(`<div style="text-align:center">${person('vance',84)}<span class="tag" style="display:inline-block;margin-top:10px">¡Nuevo expediente!</span><h1 style="margin:10px 0 4px">${set.t}</h1><p>Ms. Vance te asignó casos nuevos: 25 palabras más para descubrir.</p></div><div class="newwords">${set.k.map(k=>`<div class="nw" style="cursor:default"><div class="mini" style="width:40px;height:40px">${tileHtml({c:k,l:1})}</div><span><b>${CH[k].n}</b><small>${IT[k].map(x=>x.en).join(' → ')}</small></span></div>`).join('')}</div><p class="mut">Las fichas viejas que tengas en el tablero las puedes archivar por monedas: tócalas.</p><button class="btn gold big" id="mOk">¡A trabajar!</button>`);$('#mOk').onclick=()=>{closeM();renderOrders();evBar()}};
 
 /* ---------- clauses ---------- */
 let CLs=null;
@@ -718,9 +755,9 @@ function caseV(){
 let RV=null;
 function cards(){V.onclick=null;if(RV){renderRv();return}
  const disc=Object.keys(S.cards),due=disc.filter(k=>S.cards[k].due<=today());
- V.innerHTML=`<h1>Cartas de evidencia</h1><p class="mut">${disc.length}/25 descubiertas. Se descubren combinando fichas en Evidencia. Las que repases bien tardan más en volver; las que falles vuelven pronto.</p>
+ V.innerHTML=`<h1>Cartas de evidencia</h1><p class="mut">${disc.length}/${KEYS.length*5} descubiertas. Se descubren combinando fichas en Evidencia. Las que repases bien tardan más en volver; las que falles vuelven pronto.</p>
  <button class="btn teal big" id="rv" ${due.length||disc.length>=4?'':'disabled'}>${due.length?`Repasar ${Math.min(due.length,10)} carta(s)`:disc.length>=4?'Práctica libre':'Descubre 4 cartas para repasar'}</button>
- <div class="cgrid" style="margin-top:16px">${KEYS.map(c=>`<div><h3 style="color:${CH[c].c};margin-bottom:6px">${CH[c].n}</h3><div class="crow">${IT[c].map((x,i)=>S.cards[c+(i+1)]?`<button class="cslot" data-c="${c}" data-l="${i+1}"><div class="mini">${tileHtml({c,l:i+1})}</div><small><b style="color:#fff">${x.en}</b><br>${x.es}</small></button>`:'<div class="cslot lock">?</div>').join('')}</div></div>`).join('')}</div>`;
+ <div class="cgrid" style="margin-top:16px">${KEYS.map(c=>`${SETS.some(st=>st.k[0]===c)?`<h2 style="margin-top:10px">Expediente ${setOf(c)} · ${SETS[setOf(c)-1].t}${setOf(c)>(S.evSet||1)?' <small class="mut" style="font-size:14px">(bloqueado)</small>':''}</h2>`:''}<div><h3 style="color:${CH[c].c};margin-bottom:6px">${CH[c].n}</h3><div class="crow">${IT[c].map((x,i)=>S.cards[c+(i+1)]?`<button class="cslot" data-c="${c}" data-l="${i+1}"><div class="mini">${tileHtml({c,l:i+1})}</div><small><b style="color:#fff">${x.en}</b><br>${x.es}</small></button>`:'<div class="cslot lock">?</div>').join('')}</div></div>`).join('')}</div>`;
  V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>showCard(b.dataset.c,+b.dataset.l,false));
  $('#rv').onclick=()=>{const q=(due.length?shuffle(due):shuffle(disc.slice())).slice(0,due.length?10:8);RV={q,i:0,right:0,ans:null,opts:null};renderRv()}}
 const renderRv=()=>{if(RV.i>=RV.q.length){tone('win');confetti();V.innerHTML=`<section class="intro" style="text-align:center"><h2>Repaso terminado</h2><h1 style="margin:10px 0;color:var(--sun)">${RV.right}/${RV.q.length}</h1><button class="btn teal big" id="bk">Ver mis cartas</button></section>`;$('#bk').onclick=()=>{RV=null;cards()};return}
