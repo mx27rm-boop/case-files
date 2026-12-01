@@ -216,6 +216,23 @@ button{font:inherit;color:inherit}
 .wok{color:#2f9a12}.wbad{color:#e0244f;text-decoration:underline wavy}
 .mic.on{animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,79,123,.25),0 4px 0 #b0204e}}
+.lvmap{display:grid;gap:18px;padding:16px 0 10px}
+.world{border-radius:18px;padding:12px 16px;background:linear-gradient(135deg,var(--wc),rgba(255,255,255,.08));box-shadow:0 5px 0 rgba(0,0,0,.3);display:flex;gap:10px;align-items:baseline;margin-top:6px}
+.world b{font-family:Fredoka;font-size:20px}.world span{font-weight:800}
+.lvrow{display:grid;justify-items:center;transform:translateX(var(--x))}
+.lv{width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.7),transparent 42%),var(--wc);color:#fff;font-family:Fredoka;font-weight:700;font-size:27px;text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:0 6px 0 rgba(0,0,0,.35);position:relative;cursor:pointer;display:grid;place-items:center}
+.lv.boss{width:80px;height:80px;border-color:var(--sun);font-size:31px}
+.lv.lock{background:#3a3170;border-color:#5a4fa0;color:#8a80c0;box-shadow:0 5px 0 rgba(0,0,0,.3);cursor:default}
+.lv.cur{animation:bob .8s ease-in-out infinite alternate;box-shadow:0 0 0 6px rgba(255,255,255,.25),0 6px 0 rgba(0,0,0,.35)}
+@keyframes bob{to{transform:translateY(-7px) scale(1.05)}}
+.lv .st{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);display:flex;gap:1px}
+.lv .st svg{width:17px;height:17px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
+.bossl{font-weight:900;font-size:12px;color:var(--sun);margin-top:14px}
+.newwords{display:grid;gap:6px}
+.nw{display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--pink);border:0;border-radius:14px;padding:6px 12px;cursor:pointer;text-align:left;box-shadow:0 3px 0 #d9c7ff;min-height:52px}
+.nw span{flex:1}.nw b{font-family:Fredoka;font-size:19px;display:block;line-height:1.1}.nw small{color:#8a6fd0;font-weight:800}
+.ct b.m{font-size:8.5px}.ct b.s{font-size:7.5px;letter-spacing:-.02em}
+@media(max-width:400px){.ct b.m{font-size:7.5px}.ct b.s{font-size:6.8px}}
 /* chrome */
 .nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:rgba(22,15,58,.97);border-top:2px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
 .nav button{flex:1;max-width:110px;background:none;border:0;color:var(--mut);font-weight:900;font-size:11.5px;display:grid;justify-items:center;gap:2px;min-height:54px;cursor:pointer;border-radius:12px}
@@ -465,7 +482,7 @@ function home(){
  <section class="modes">
   <button class="mode" data-go="les" data-tab="legal" style="--g:linear-gradient(135deg,#62c93c,#1fb5a0)"><b>Inglés jurídico</b><span>Lecciones de términos legales · unidad ${curUnit()+1}/${UNITS.length}</span></button>
   <button class="mode" data-go="les" data-tab="gen" style="--g:linear-gradient(135deg,#ffb11f,#ff4fa3)"><b>Inglés general</b><span>Gramática y básicos · unidad ${curGen()+1}/${GEN.length}</span></button>
-  <button class="mode" data-go="crush" style="--g:linear-gradient(135deg,#ff4fa3,#ff8a3d)"><b>Legal Crush</b><span>Nivel ${S.crushLv} · junta 3 términos iguales</span></button>
+  <button class="mode" data-go="crush" style="--g:linear-gradient(135deg,#ff4fa3,#ff8a3d)"><b>Legal Crush</b><span>Nivel ${Math.min(S.crushLv,30)} de 30 · palabras nuevas en cada nivel</span></button>
   <button class="mode" data-go="merge" style="--g:linear-gradient(135deg,#21c4d0,#2f8cff)"><b>Evidencia</b><span>Combina pistas y entrega pedidos</span></button>
   <button class="mode" data-go="clause" style="--g:linear-gradient(135deg,#ffb11f,#ff6a3d)"><b>Cláusulas</b><span>Desarma y arma contratos reales</span></button>
   <button class="mode" data-go="case" style="--g:linear-gradient(135deg,#9b5cff,#5426b0)"><b>Caso 001</b><span>The Harbor Street Murder · ${S.chap}/4</span></button>
@@ -489,13 +506,62 @@ const CS_=[
 ];
 const candy=(t,s='')=>`<svg viewBox="0 0 40 40">${CS_[t](CC[t])}<ellipse cx="14" cy="11" rx="7" ry="4" fill="#fff" opacity=".55" transform="rotate(-25 14 11)"/>${s==='b'?'<circle cx="20" cy="20" r="8" fill="#fff" opacity=".9"/><circle cx="20" cy="20" r="4" fill="#ff4fa3"/>':''}</svg>`;
 let CR=null,uid=0;
-const crushLevel=n=>{const u=(n-1)%UNITS.length,off=Math.floor((n-1)/UNITS.length)%2?3:0,words=UNITS[u].w.slice(off,off+5),two=n>2,goals=shuffle([0,1,2,3,4]).slice(0,two?2:1).map(t=>({t,need:two?8+Math.min(n,12):12+n*2,got:0}));return {n,u,words,goals,moves:Math.max(16,22-Math.floor(n/3))}};
-function crush(){V.onclick=null;if(CR&&CR.alive&&!CR.over){CR.alive=true;drawCrush(true);return}
- const L=crushLevel(S.crushLv);
- V.innerHTML=`<section class="intro cr"><h1>Legal Crush</h1><p style="font-weight:800">Desliza un término para cambiarlo de lugar con el de al lado. Junta 3 o más iguales para limpiarlos. Cada vez que hagas match, vas a oír y leer el término.</p><p>Junta 4 = ficha que limpia una línea · Junta 5 = bomba que limpia ese color.</p></section>
- <h2 style="margin:16px 0 8px">Nivel ${L.n} · ${UNITS[L.u].t}</h2><div class="cgrid" style="grid-template-columns:repeat(5,minmax(0,1fr));display:grid;gap:6px">${L.words.map((w,t)=>`<div class="cslot" style="cursor:default;min-height:auto"><svg viewBox="0 0 40 40" width="34" height="34">${CS_[t](CC[t])}</svg><small><b style="color:#fff">${w[0]}</b><br>${w[1]}</small></div>`).join('')}</div>
- <button class="btn red big" id="crGo" style="margin-top:16px">¡Jugar nivel ${L.n}!</button>`;
- $('#crGo').onclick=()=>{tone('whoosh');startCrush(L)}}
+const WORLDS=[
+ {t:'El juzgado',c:'#ff4fa3'},{t:'Derecho penal',c:'#ff8a3d'},{t:'Contratos',c:'#ffb11f'},
+ {t:'Proceso civil',c:'#62c93c'},{t:'Migración',c:'#21c4d0'},{t:'La oficina',c:'#9b5cff'}];
+const CRV=[
+ [['judge','juez'],['lawyer','abogado'],['court','tribunal'],['case','caso'],['law','ley']],
+ [['witness','testigo'],['jury','jurado'],['trial','juicio'],['evidence','prueba'],['verdict','veredicto']],
+ [['plaintiff','demandante'],['defendant','demandado'],['claim','reclamación'],['lawsuit','demanda'],['hearing','audiencia']],
+ [['clerk','secretario'],['bailiff','alguacil'],['courtroom','sala'],['bench','estrado'],['gavel','mazo']],
+ [['oath','juramento'],['testimony','testimonio'],['objection','objeción'],['ruling','resolución'],['appeal','apelación']],
+ [['crime','delito'],['arrest','arresto'],['suspect','sospechoso'],['police','policía'],['victim','víctima']],
+ [['murder','homicidio'],['theft','robo'],['fraud','fraude'],['assault','agresión'],['bribery','soborno']],
+ [['charge','cargo / imputación'],['guilty','culpable'],['innocent','inocente'],['plea','declaración del acusado'],['bail','fianza']],
+ [['prosecutor','fiscal'],['warrant','orden judicial'],['search','registro / cateo'],['alibi','coartada'],['motive','móvil']],
+ [['sentence','condena / pena'],['prison','prisión'],['parole','libertad condicional'],['probation','libertad a prueba'],['fine','multa']],
+ [['contract','contrato'],['party','parte'],['clause','cláusula'],['term','plazo / término'],['signature','firma']],
+ [['agreement','acuerdo'],['offer','oferta'],['acceptance','aceptación'],['payment','pago'],['deadline','fecha límite']],
+ [['breach','incumplimiento'],['damages','daños y perjuicios'],['penalty','penalización'],['waiver','renuncia (a un derecho)'],['remedy','recurso / reparación']],
+ [['tenant','arrendatario'],['landlord','arrendador'],['lease','contrato de arrendamiento'],['rent','renta'],['deposit','depósito']],
+ [['liability','responsabilidad'],['warranty','garantía'],['indemnity','indemnización'],['termination','terminación'],['amendment','modificación / adenda']],
+ [['complaint','escrito de demanda'],['summons','emplazamiento'],['motion','moción'],['filing','presentación de un escrito'],['docket','lista de casos / expediente']],
+ [['discovery','etapa de pruebas'],['deposition','deposición'],['subpoena','citatorio'],['affidavit','declaración jurada'],['exhibit','prueba documental']],
+ [['settlement','convenio / acuerdo'],['mediation','mediación'],['arbitration','arbitraje'],['dispute','controversia'],['negotiation','negociación']],
+ [['judgment','sentencia'],['injunction','medida cautelar'],['dismissal','desestimación'],['default','rebeldía'],['costs','costas']],
+ [['counsel','abogado / asesor legal'],['brief','escrito'],['precedent','precedente'],['statute','ley escrita'],['jurisdiction','jurisdicción']],
+ [['visa','visa'],['passport','pasaporte'],['border','frontera'],['citizen','ciudadano'],['immigrant','inmigrante']],
+ [['asylum','asilo'],['refugee','refugiado'],['green card','residencia permanente'],['work permit','permiso de trabajo'],['sponsor','patrocinador']],
+ [['petition','petición'],['interview','entrevista'],['applicant','solicitante'],['fee','cuota'],['receipt','recibo / acuse']],
+ [['deportation','deportación'],['removal','expulsión'],['detention','detención'],['overstay','quedarse más tiempo del permitido'],['pardon','indulto']],
+ [['naturalization','naturalización'],['status','estatus migratorio'],['spouse','cónyuge'],['relative','familiar'],['consulate','consulado']],
+ [['client','cliente'],['meeting','reunión'],['schedule','agenda'],['email','correo'],['call','llamada']],
+ [['law firm','despacho de abogados'],['partner','socio'],['associate','abogado asociado'],['paralegal','asistente jurídico'],['intern','pasante']],
+ [['invoice','factura'],['retainer','anticipo de honorarios'],['hourly rate','tarifa por hora'],['budget','presupuesto'],['billing','facturación']],
+ [['case file','expediente'],['draft','borrador'],['memo','memorándum'],['report','reporte'],['template','plantilla']],
+ [['privilege','secreto profesional'],['conflict','conflicto de interés'],['consent','consentimiento'],['notary','notario'],['seal','sello']]
+];
+const NLV=CRV.length;
+const crushLevel=n=>{const words=CRV[Math.min(n,NLV)-1],boss=n%5===0,ng=n<=2?1:boss?3:2,goals=shuffle([0,1,2,3,4]).slice(0,ng).map(t=>({t,need:ng===1?10+n*2:boss?7+Math.floor(n/3):8+Math.floor(n/2),got:0}));return {n,words,goals,boss,moves:Math.max(15,22-Math.floor(n/6))+(boss?3:0)}};
+const lvStars=n=>S.crushStars[n]||0;
+function crush(){V.onclick=null;
+ const cur=Math.min(S.crushLv,NLV),done=S.crushLv>NLV;
+ let html=`<section class="intro cr"><h1>Legal Crush</h1><p style="font-weight:800">30 niveles · 150 palabras. Cada nivel te enseña 5 términos legales nuevos. Desliza para juntar 3 o más iguales.</p></section><div class="lvmap">`;
+ WORLDS.forEach((w,wi)=>{html+=`<div class="world" style="--wc:${w.c}"><b>Mundo ${wi+1}</b><span>${w.t}</span></div>`;
+  for(let k=1;k<=5;k++){const n=wi*5+k,lock=n>S.crushLv,st=lvStars(n),x=Math.round(Math.sin(n*0.95)*80);
+   html+=`<div class="lvrow" style="--x:${x}px"><button class="lv ${lock?'lock':''} ${n===cur&&!done?'cur':''} ${n%5===0?'boss':''}" style="--wc:${w.c}" data-lv="${n}" ${lock?'disabled':''} aria-label="Nivel ${n}">${lock?'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>':n}${!lock&&st?`<span class="st">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="${i<=st?'#ffd23f':'rgba(255,255,255,.3)'}"/></svg>`).join('')}</span>`:''}</button>${n%5===0?'<small class="bossl">Nivel jefe</small>':''}</div>`}});
+ html+=`</div>${done?'<p class="foot">¡Completaste los 30 niveles! Repite los que tengan menos de 3 estrellas.</p>':''}`;
+ V.innerHTML=html;
+ V.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{tone('tap');levelIntro(+b.dataset.lv)});
+ const c=V.querySelector('.lv.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),120)}
+const levelIntro=n=>{if(n>NLV){crush();return}const L=crushLevel(n),w=WORLDS[Math.floor((n-1)/5)];
+ const sh=modal(`<span class="tag" style="background:${w.c};color:#fff">Mundo ${Math.floor((n-1)/5)+1} · ${w.t}</span><h1 style="margin:10px 0 4px">Nivel ${n}${L.boss?' · Jefe':''}</h1><p class="mut" style="margin:0 0 10px">Palabras nuevas de este nivel. Tócalas para oírlas:</p>
+ <div class="newwords">${L.words.map((x,t)=>`<button class="nw" data-say="${x[0]}"><svg viewBox="0 0 40 40" width="38" height="38">${CS_[t](CC[t])}</svg><span><b>${x[0]}</b><small>${x[1]}</small></span>${SPK}</button>`).join('')}</div>
+ <p style="font-weight:800;margin:12px 0 4px">Meta: ${L.goals.map(g=>`${g.need} × ${L.words[g.t][0]}`).join(' · ')} en ${L.moves} movimientos</p>
+ <button class="btn red big" id="goLv" style="margin-top:8px">¡Jugar!</button>`);
+ sh.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{say(b.dataset.say);tone('tap')});
+ $('#goLv').onclick=()=>{closeM();tone('whoosh');startCrush(L)}};
+const lblC=w=>w.length>10?'s':w.length>7?'m':'';
 const rndT=()=>Math.floor(Math.random()*5);
 const startCrush=L=>{const g=[];for(let r=0;r<N;r++){g.push([]);for(let c=0;c<N;c++){let t;do{t=rndT()}while((c>1&&g[r][c-1].t===t&&g[r][c-2].t===t)||(r>1&&g[r-1][c].t===t&&g[r-2][c].t===t));g[r].push({id:++uid,t,sp:'',from:-(N-r)-2})}}
  CR={...L,grid:g,score:0,busy:false,sel:null,alive:true,over:false,els:{},said:0};
@@ -507,8 +573,8 @@ const drawGoals=()=>{const G=$('#goals');if(!G)return;G.innerHTML=CR.goals.map(g
 const drawCrush=rebuild=>{const B=$('#cb');if(!B)return;if(rebuild){B.querySelectorAll('.ct').forEach(e=>e.remove());CR.els={};drawGoals()}
  const seen=new Set();
  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=CR.grid[r][c];if(!x)continue;seen.add(x.id);let el=CR.els[x.id];
-  if(!el){el=document.createElement('div');el.className='ct';el.dataset.id=x.id;el.innerHTML=`<div class="cn">${candy(x.t,x.sp)}<b>${CR.words[x.t][0]}</b></div>`;const fr=x.from!==undefined?x.from:-1;el.style.transform=`translate(${c*100}%,${fr*100}%)`;B.appendChild(el);CR.els[x.id]=el;el.getBoundingClientRect();delete x.from}
-  if(el.dataset.sp!==x.sp){el.dataset.sp=x.sp;el.classList.remove('sp-h','sp-v','sp-b');if(x.sp)el.classList.add('sp-'+x.sp);el.querySelector('.cn').innerHTML=`${candy(x.t,x.sp)}<b>${CR.words[x.t][0]}</b>`}
+  if(!el){el=document.createElement('div');el.className='ct';el.dataset.id=x.id;el.innerHTML=`<div class="cn">${candy(x.t,x.sp)}<b class="${lblC(CR.words[x.t][0])}">${CR.words[x.t][0]}</b></div>`;const fr=x.from!==undefined?x.from:-1;el.style.transform=`translate(${c*100}%,${fr*100}%)`;B.appendChild(el);CR.els[x.id]=el;el.getBoundingClientRect();delete x.from}
+  if(el.dataset.sp!==x.sp){el.dataset.sp=x.sp;el.classList.remove('sp-h','sp-v','sp-b');if(x.sp)el.classList.add('sp-'+x.sp);el.querySelector('.cn').innerHTML=`${candy(x.t,x.sp)}<b class="${lblC(CR.words[x.t][0])}">${CR.words[x.t][0]}</b>`}
   el.dataset.r=r;el.dataset.c=c;el.classList.toggle('sel',!!CR.sel&&CR.sel.r===r&&CR.sel.c===c);el.style.transform=`translate(${c*100}%,${r*100}%)`}
 };
 const bindCrush=()=>{const B=$('#cb');let st=null;
@@ -554,14 +620,14 @@ const finishMove=async()=>{if(!CR||!CR.alive)return;drawGoals();
 const STAR=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="${on?'#ffd23f':'rgba(255,255,255,.15)'}" stroke="${on?'#c48a00':'none'}" stroke-width="1"/></svg>`;
 const crushWin=()=>{const L=CR,stars=L.moves>=8?3:L.moves>=4?2:1;tone('win');confetti(90);
  const qs=shuffle(L.words.map((w,t)=>({w,t}))).slice(0,3);let qi=0,right=0;
- const ask=()=>{if(qi>=3){const xp=80+stars*20+right*15;addXP(xp);S.coins+=stars*10;S.crushStars[L.n]=Math.max(S.crushStars[L.n]||0,stars);if(S.crushLv===L.n)S.crushLv++;S.day.crush++;checkTask('crush');save();tone('coin');
-   V.innerHTML=`<section class="intro cr" style="text-align:center"><h1>¡Nivel ${L.n} superado!</h1><div class="stars">${[1,2,3].map(i=>STAR(i<=stars)).join('')}</div><p style="font-weight:900;font-size:18px">+${xp} XP · +${stars*10} monedas · vocabulario ${right}/3</p><div class="row"><button class="btn gold" id="nx">Siguiente nivel</button><button class="btn" id="bk" style="background:rgba(255,255,255,.2);color:#fff">Al docket</button></div></section>`;
-   $('#nx').onclick=()=>{CR=null;crush()};$('#bk').onclick=()=>{CR=null;go('home')};return}
+ const ask=()=>{if(qi>=3){const xp=80+stars*20+right*15;addXP(xp);S.coins+=stars*10;S.crushStars[L.n]=Math.max(S.crushStars[L.n]||0,stars);if(S.crushLv===L.n)S.crushLv=Math.min(L.n+1,NLV+1);S.day.crush++;checkTask('crush');save();tone('coin');
+   V.innerHTML=`<section class="intro cr" style="text-align:center"><h1>¡Nivel ${L.n} superado!</h1><div class="stars">${[1,2,3].map(i=>STAR(i<=stars)).join('')}</div><p style="font-weight:900;font-size:18px">+${xp} XP · +${stars*10} monedas · vocabulario ${right}/3</p><div class="row"><button class="btn gold" id="nx">${L.n<NLV?'Siguiente nivel':'Ver mapa'}</button><button class="btn" id="bk" style="background:rgba(255,255,255,.2);color:#fff">Mapa</button></div></section>`;
+   $('#nx').onclick=()=>{CR=null;crush();if(L.n<NLV)levelIntro(L.n+1)};$('#bk').onclick=()=>{CR=null;crush()};return}
   const q=qs[qi],opts=shuffle(L.words.map(w=>w[0]));
   V.innerHTML=`<section class="intro cr" style="text-align:center"><div class="stars">${[1,2,3].map(i=>STAR(i<=stars)).join('')}</div><h2>Bonus de vocabulario ${qi+1}/3</h2><p style="font-weight:800">¿Cómo se dice en inglés…?</p><div class="prompt" style="margin:8px 0">${q.w[1]}</div></section>${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}`;
   V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(V.dataset.lock)return;V.dataset.lock=1;const ok=b.dataset.o===q.w[0];if(ok){right++;tone('good')}else tone('bad');say(q.w[0]);V.querySelectorAll('.opt').forEach(x=>{if(x.dataset.o===q.w[0])x.classList.add('y');else if(x===b)x.classList.add('n')});setTimeout(()=>{delete V.dataset.lock;qi++;ask()},1100)})};
  ask()};
-const crushLose=()=>{tone('bad');V.innerHTML=`<section class="intro" style="text-align:center">${person('marco',90)}<h1 style="margin:10px 0">Sin movimientos</h1><p>Te faltó poquito. ${CR.goals.map(g=>`${CR.words[g.t][0]}: ${Math.max(0,g.need-g.got)}`).join(' · ')}</p><p class="mut">Marco dice: nadie gana un juicio a la primera.</p><div class="row"><button class="btn red" id="ag">Reintentar</button><button class="btn" id="bk">Al docket</button></div></section>`;$('#ag').onclick=()=>{const L=crushLevel(CR.n);startCrush(L)};$('#bk').onclick=()=>{CR=null;go('home')}};
+const crushLose=()=>{tone('bad');V.innerHTML=`<section class="intro" style="text-align:center">${person('marco',90)}<h1 style="margin:10px 0">Sin movimientos</h1><p>Te faltó poquito. ${CR.goals.map(g=>`${CR.words[g.t][0]}: ${Math.max(0,g.need-g.got)}`).join(' · ')}</p><p class="mut">Marco dice: nadie gana un juicio a la primera.</p><div class="row"><button class="btn red" id="ag">Reintentar</button><button class="btn" id="bk">Mapa</button></div></section>`;$('#ag').onclick=()=>{const L=crushLevel(CR.n);startCrush(L)};$('#bk').onclick=()=>{CR=null;crush()}};
 
 /* ---------- merge ---------- */
 const tileHtml=(it,cls='')=>{const C=CH[it.c],x=IT[it.c][it.l-1];return `<div class="tile l${it.l} ${cls}" style="--c:${C.c}"><span class="pips">${'<i></i>'.repeat(it.l)}</span><svg viewBox="0 0 24 24">${C.ic}</svg><b class="${x.sh.length>9?'xs':x.sh.length>7?'sm':''}">${x.sh}</b></div>`};
@@ -805,7 +871,7 @@ let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#inst').style.display='inline-flex'});
 $('#inst').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;$('#inst').style.display='none'};
 addEventListener('appinstalled',()=>{$('#inst').style.display='none';tone('win');confetti();toast('¡App instalada! Búscala en tu pantalla de inicio.',3500)});
-if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}))}
 
 $('#snd').onclick=()=>{S.mute=!S.mute;updHdr();save();tone('good')};
 let lastAct=Date.now(),tick=0;
